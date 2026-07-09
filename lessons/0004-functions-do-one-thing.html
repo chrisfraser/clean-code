@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L4 · Functions That Do One Thing</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 2 · Functions · L4</p>
+  <h1 class="lesson-title">Functions That Do One Thing</h1>
+  <p class="lesson-sub">If you keep only one habit from this whole course, keep this one: write small functions,
+  and let each do a single job.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~13 minutes</span><span class="sep">•</span>
+    <span>🧠 The most important habit</span><span class="sep">•</span>
+    <span class="tag indigo">Functions</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Names made your code <em>readable</em>; functions make it <em>thinkable</em>. A function is the unit you
+    reason about, test, and reuse — so a program is only ever as clear as its functions.<span class="cite"><a href="#r1">1</a></span>
+    Martin's central rule is almost aggressively simple: functions should be <strong>small</strong>, and each should
+    <strong>do one thing</strong>. Master that one move and code stops sprawling into tangles you can't hold in your
+    head. This is the centrepiece habit of the course — the thing everything else leans on.</p>
+  </div>
+
+  <p>The learner who's dabbled has written functions before without a second thought. Here we make them deliberate.
+  We'll start with what a function even is, then look at one idea — <em>do one thing</em> — from five angles. In
+  each before/after pair the two snippets behave <em>identically</em>; only the shape changes. Read the left, then
+  the right, and feel it get simpler.</p>
+
+  <!-- ===== SECTION 1 — PRIMER ===== -->
+  <h2><span class="num">1</span>What a function is</h2>
+  <p>A <strong>function</strong> is a named block of code that takes some <em>inputs</em> (its
+  <strong>arguments</strong>), does a job, and usually hands back an <em>output</em> (what it
+  <code>return</code>s). You give it a name once and call it by that name forever after.</p>
+  <figure class="codefig">
+    <div class="difflabel">The shape of a function</div>
+    <pre><code><span class="k">function</span> <span class="f">add</span>(a, b) {
+  <span class="k">return</span> a + b;
+}</code></pre>
+  </figure>
+  <p><code>add</code> is the name; <code>a</code> and <code>b</code> are the arguments handed in when you
+  call it; <code>return a + b</code> is the output it gives back. Call <code>add(2, 3)</code> and you get
+  <code>5</code>. That's the whole idea — a small machine with a labelled input slot and an output slot.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Small. Then smaller.</h2>
+  <p>Martin's first rule of functions is that they should be small; his second rule is that they should be
+  smaller than that.<span class="cite"><a href="#r1">1</a></span> A function you can take in at a glance — a
+  handful of lines — is a function you can trust. The one on the left does <em>three</em> things in one loop:
+  it looks a record up, filters on it, and emails. The right splits the jobs apart.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Three jobs, one loop</div>
+      <pre><code><span class="k">function</span> <span class="f">emailClients</span>(clients) {
+  clients.<span class="f">forEach</span>(client =&gt; {
+    <span class="k">const</span> clientRecord = database.<span class="f">lookup</span>(client);
+    <span class="k">if</span> (clientRecord.<span class="f">isActive</span>()) {
+      <span class="f">email</span>(client);
+    }
+  });
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Each does one thing</div>
+      <pre><code><span class="k">function</span> <span class="f">emailActiveClients</span>(clients) {
+  clients.<span class="f">filter</span>(isActiveClient).<span class="f">forEach</span>(email);
+}
+<span class="k">function</span> <span class="f">isActiveClient</span>(client) {
+  <span class="k">const</span> clientRecord = database.<span class="f">lookup</span>(client);
+  <span class="k">return</span> clientRecord.<span class="f">isActive</span>();
+}</code></pre>
+    </figure>
+  </div>
+  <p>The right-hand top function now reads almost like a sentence: <em>of the clients, keep the active ones, and
+  email each.</em> The messy detail of <em>what "active" means</em> lives in its own little function, out of the way.</p>
+
+  <div class="callout key">
+    <div class="callout-label">🔑 The rule, in one line</div>
+    <p>&ldquo;The first rule of functions is that they should be small. The second rule is that they should be
+    smaller than that.&rdquo; When in doubt, extract.</p>
+  </div>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>Do one thing</h2>
+  <p>&ldquo;Do one thing&rdquo; sounds vague until you have a test for it. Here it is: <strong>if you can extract
+  another function from it, and give that function a name that is <em>not</em> just a restatement of the
+  original, then the original was doing more than one thing.</strong><span class="cite"><a href="#r2">2</a></span></p>
+  <p>Look back at the pair above. We pulled <code>isActiveClient</code> out of <code>emailClients</code>. That name
+  isn't a restatement of &ldquo;email clients&rdquo; — it names a genuinely separate idea (<em>is this client
+  active?</em>). That's the proof the original was doing two things. If the only name you can think of for the
+  extracted piece is <code>emailClientsPart2</code>, leave it alone; there was only ever one thing there.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">One function, two ideas</div>
+      <pre><code><span class="c">// looks up AND decides active —</span>
+<span class="c">// two ideas tangled together</span>
+<span class="k">const</span> r = database.<span class="f">lookup</span>(client);
+<span class="k">if</span> (r.<span class="f">isActive</span>()) <span class="f">email</span>(client);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One idea, one name</div>
+      <pre><code><span class="k">function</span> <span class="f">isActiveClient</span>(client) {
+  <span class="k">const</span> r = database.<span class="f">lookup</span>(client);
+  <span class="k">return</span> r.<span class="f">isActive</span>();
+}</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>One level of abstraction per function</h2>
+  <p>A function does one thing when everything in it sits at the <strong>same altitude</strong>.<span class="cite"><a href="#r1">1</a></span>
+  Don't mix a high-level step (&ldquo;render the page&rdquo;) with low-level fiddling (adding strings together in
+  a hand-written loop). The reader's eye keeps having to zoom in and out. On the left, <code>renderPage()</code>
+  and <code>send()</code> are big-picture; the index loop between them is down in the weeds.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Mixed altitudes</div>
+      <pre><code><span class="k">function</span> <span class="f">renderReport</span>(rows) {
+  <span class="f">renderPage</span>();
+  <span class="k">let</span> out = <span class="s">""</span>;
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; rows.length; i++) {
+    out += rows[i].name + <span class="s">": "</span> + rows[i].total + <span class="s">"\n"</span>;
+  }
+  <span class="f">send</span>(out);
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One altitude</div>
+      <pre><code><span class="k">function</span> <span class="f">renderReport</span>(rows) {
+  <span class="f">renderPage</span>();
+  <span class="f">send</span>(<span class="f">formatRows</span>(rows));
+}
+<span class="k">function</span> <span class="f">formatRows</span>(rows) {
+  <span class="k">return</span> rows
+    .<span class="f">map</span>(r =&gt; <span class="s">`${r.name}: ${r.total}`</span>)
+    .<span class="f">join</span>(<span class="s">"\n"</span>);
+}</code></pre>
+    </figure>
+  </div>
+  <p>Now every line of <code>renderReport</code> reads at the same height — three big steps in a row — and the
+  string-building detail has its own well-named home in <code>formatRows</code>. You can read the parent without
+  caring how a row is formatted, and read <code>formatRows</code> without caring about pages or sending.</p>
+
+  <!-- ===== SECTION 5 ===== -->
+  <h2><span class="num">5</span>Names that read like prose</h2>
+  <p>Small functions multiply the number of names in your code — which is a <em>gift</em>, because a long,
+  descriptive verb phrase beats a short cryptic name plus a comment every time.<span class="cite"><a href="#r2">2</a></span>
+  <code>isActiveClient(client)</code> reads aloud as exactly what it means. You don't need a comment; the call
+  site is the comment.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Cryptic + comment</div>
+      <pre><code><span class="c">// is the client active?</span>
+<span class="k">if</span> (<span class="f">chk</span>(c)) <span class="f">email</span>(c);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Name says it</div>
+      <pre><code><span class="k">if</span> (<span class="f">isActiveClient</span>(c)) <span class="f">email</span>(c);</code></pre>
+    </figure>
+  </div>
+  <p>This is Lesson 1's <a href="../reference/glossary.html#meaningful-name">reveal-your-intent</a> rule applied
+  to functions: a good function name is a verb phrase that says what the function <em>does</em>. Extracting a
+  function is often the fastest way to <em>name</em> a chunk of logic that was previously anonymous.</p>
+
+  <!-- ===== INTERACTIVE: FAULT-FINDER ===== -->
+  <h2><span class="num">6</span>Why is this function doing too much?</h2>
+  <p>The real skill is catching an overloaded function in the wild. Click each smell to see why it hurts and how
+  to break it up.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Each of these is a function trying to do more than one thing. Why — and what's the fix?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="The word <code>and</code> in the name is a dead giveaway: <code>saveAndNotify</code> is candidly telling you it does two jobs at once."
+          data-fix="Split it into <code>save()</code> and <code>notify()</code>, then let the caller invoke both — one job per function."><code>saveAndNotify()</code><span class="ff-tag">Two jobs</span></li>
+      <li class="ff-item"
+          data-cause="Thirty lines almost always stack several steps together, so no single line tells the story and you must read it all to know any of it."
+          data-fix="Extract each step into its own small, well-named function until the body reads like a short summary of the steps."><code>A 30-line function</code><span class="ff-tag">Too big</span></li>
+      <li class="ff-item"
+          data-cause="A high-level step, <code>checkout()</code>, sits right beside low-level index math — that's two levels of abstraction in one body."
+          data-fix="Pull the loop into <code>sumPrices(items)</code>, so every line of the parent reads at one altitude."><code>total = total + items[i].price</code><span class="ff-tag">Two levels</span></li>
+      <li class="ff-item"
+          data-cause="If you can lift a block out and give it a name that is not a restatement of the whole, that block was a second thing the function did."
+          data-fix="Extract it into a meaningfully named helper; the original then keeps only its one true job."><code>A block you could name</code><span class="ff-tag">Second thing</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">7</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read sections 2–4 above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">What's the clearest sign that a function is doing more than one thing?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Exactly. If the extracted piece earns a real name of its own, it was a separate thing all along. That's section 3.">You can pull a second, meaningfully named function out of it</button>
+      <button class="opt" data-feedback="Argument count is a different smell (Lesson 5). A one-argument function can still do three jobs inside.">It happens to take three or more arguments in its signature</button>
+      <button class="opt" data-feedback="Returning a value is normal and healthy — it's how <code>add</code> works. That alone tells you nothing.">It returns a value instead of only causing a side effect</button>
+      <button class="opt" data-feedback="Line count is a hint, not the test. A short function can still tangle two ideas together.">It runs a little longer than a dozen lines of code total</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 4 on levels of abstraction.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">A function mixes a high-level <code>renderPage()</code> call with raw array-index math. Best fix?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Yes. Lift the low-level detail into its own named helper so every line of the parent reads at one altitude.">Extract the low-level math into its own named helper</button>
+      <button class="opt" data-feedback="A comment patches over the symptom but leaves two altitudes in one body. Extract instead of annotate.">Add a comment above the math explaining what it does</button>
+      <button class="opt" data-feedback="Renaming the outer function doesn't fix the mixed altitudes — the two jobs are still tangled together.">Rename <code>renderPage</code> so it covers both of the jobs</button>
+      <button class="opt" data-feedback="Merging makes it worse: now even more altitudes share one body. The move is always to split, not fuse.">Merge both jobs into one longer, more explicit loop</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Correct." data-explain-wrong="See section 2 — small, then smaller.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">According to <em>Clean Code</em>, how big should a function be?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="That's the rule. Small enough that it does one thing and you can take it in at a glance.">Small — small enough to do one single thing well</button>
+      <button class="opt" data-feedback="Bundling related logic into one big block is the very habit this lesson is trying to break.">Large — keep all the related logic in one place</button>
+      <button class="opt" data-feedback="&ldquo;Fits on a screen&rdquo; still permits a 50-line function doing five things. Smaller than that.">Whatever fills up one full screen of your editor</button>
+      <button class="opt" data-feedback="There's no magic line count. The target is one thing, which is usually a handful of lines.">About fifty lines, the common industry average</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Break the big one apart</h3>
+    <p>This function works, but it does <em>three</em> things in one body: it parses the input, computes a total,
+    and formats a message. Split it into small, well-named functions with a tiny orchestrator on top that just
+    calls them in order.</p>
+    <pre><code><span class="k">function</span> <span class="f">receipt</span>(input) {
+  <span class="k">const</span> lines = input.<span class="f">split</span>(<span class="s">"\n"</span>);
+  <span class="k">const</span> items = [];
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; lines.length; i++) {
+    <span class="k">const</span> parts = lines[i].<span class="f">split</span>(<span class="s">","</span>);
+    items.<span class="f">push</span>({ name: parts[<span class="n">0</span>], price: <span class="f">Number</span>(parts[<span class="n">1</span>]) });
+  }
+  <span class="k">let</span> total = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; items.length; i++) {
+    total += items[i].price;
+  }
+  <span class="k">let</span> msg = <span class="s">"Total: $"</span> + total.<span class="f">toFixed</span>(<span class="n">2</span>);
+  <span class="k">if</span> (total &gt; <span class="n">100</span>) msg += <span class="s">" — free shipping!"</span>;
+  <span class="k">return</span> msg;
+}</code></pre>
+    <p class="go">→ Paste your rewrite back to me. Aim for three helpers (<code>parseItems</code>, <code>sumPrices</code>,
+    <code>formatTotal</code>) plus a four-line <code>receipt</code> that reads like a summary — and I'll review each
+    name and altitude with you.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Small, then smaller</strong> — a function you can take in at a glance is one you can trust.</li>
+      <li><strong>Do one thing</strong> — if you can extract a meaningfully named function, it was doing two.</li>
+      <li><strong>One level of abstraction</strong> — keep every line in a function at the same altitude.</li>
+      <li><strong>Extract till you drop</strong> — when in doubt, pull the piece out into its own function.</li>
+      <li><strong>Name like prose</strong> — a descriptive verb phrase beats a cryptic name plus a comment.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 3, "Functions"</a></div>
+      <div class="desc">The chapter this lesson is built on — "small", "do one thing", and "one level of
+      abstraction per function" all come from here. Free JS companion with more before/after snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#functions" target="_blank" rel="noopener">clean-code-javascript → Functions</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Unsure whether a function is doing one thing or three? Paste it in
+    chat and we'll find the seams together. Not sure what to name an extracted helper? That's the best kind of
+    question to ask. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#function">function</a>,
+    <a href="../reference/glossary.html#do-one-thing">do one thing</a>,
+    <a href="../reference/glossary.html#level-of-abstraction">level of abstraction</a>,
+    <a href="../reference/glossary.html#meaningful-name">meaningful name</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 3 —
+    "Functions". Source of "small", "do one thing", and "one level of abstraction per function".
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Functions". JavaScript adaptation of Ch. 3, with the
+    <code>emailClients</code> / <code>isActiveClient</code> example used above.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#functions" target="_blank" rel="noopener">GitHub</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0003-formatting.html">
+      <div class="dir">← Prev · L3</div>
+      <div class="ttl">Formatting &amp; Structure</div>
+    </a>
+    <a class="next" href="0005-functions-arguments-side-effects.html">
+      <div class="dir">Next · L5</div>
+      <div class="ttl">Functions II · Arguments &amp; Side Effects →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L4 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

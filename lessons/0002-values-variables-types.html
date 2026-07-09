@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L2 · Values, Variables &amp; Types</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 1 · Code Is for Humans · L2</p>
+  <h1 class="lesson-title">Values, Variables &amp; Types</h1>
+  <p class="lesson-sub">The raw material of every program — the data, the boxes we keep it in, and the small
+  habits that keep both honest.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~10 minutes</span><span class="sep">•</span>
+    <span>🧠 Builds on L1</span><span class="sep">•</span>
+    <span class="tag indigo">Foundations</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Programs are made of just a few things: <strong>values</strong> (the data), <strong>variables</strong>
+    (the names we give that data), and <strong>types</strong> (the shape each value takes). Learn these three and
+    you can read almost any code.<span class="cite"><a href="#r1">1</a></span> Learn the handful of habits that
+    keep them honest — a value that can't change, a name that lives next to its use, data you don't quietly
+    rearrange — and you write code others can trust on sight. This is the bedrock the rest of the course builds on.</p>
+  </div>
+
+  <p>We'll meet each idea with a tiny example, then pair it with the clean habit that goes with it. As in L1, the
+  before/after snippets do the <em>exact same thing</em> — only the discipline changes. Read the left, then the
+  right, and feel the difference.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>Values and their types</h2>
+  <p>A <strong>value</strong> is a single piece of data. A <strong>type</strong> is its shape — the kind of thing
+  it is. JavaScript has a small handful you'll meet constantly: text (a <em>string</em>), numbers, true/false
+  (a <em>boolean</em>), the two "empty" values, and two ways to bundle many values together — <em>arrays</em>
+  <code>[...]</code> and <em>objects</em> <code>{...}</code>.</p>
+  <div class="codefig">
+    <div class="difflabel">A few values, each labelled with its type</div>
+    <pre><code><span class="k">const</span> name    = <span class="s">"Ada"</span>;        <span class="c">// string  — text</span>
+<span class="k">const</span> age     = <span class="n">42</span>;           <span class="c">// number</span>
+<span class="k">const</span> isAdmin = <span class="k">true</span>;         <span class="c">// boolean — true / false</span>
+<span class="k">const</span> nothing = <span class="k">null</span>;         <span class="c">// null    — an intentional "no value"</span>
+<span class="k">const</span> scores  = [<span class="n">90</span>, <span class="n">85</span>];      <span class="c">// array   — an ordered list</span>
+<span class="k">const</span> user    = { name, age }; <span class="c">// object  — named fields</span></code></pre>
+  </div>
+  <p>You don't declare the type in JavaScript — the value carries its own. <code>undefined</code> is the close
+  cousin of <code>null</code>: it's what you get from a variable that was never given a value. Knowing a value's
+  type tells you what you're allowed to do with it, which is why a clear name (L1) and a clear type work together.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Prefer <code>const</code></h2>
+  <p>A <strong>variable</strong> is a named box holding a value. You get two everyday keywords for making one:
+  <code>const</code> can't be reassigned, <code>let</code> can.<span class="cite"><a href="#r3">3</a></span>
+  Reach for <code>const</code> first — it tells the reader "this won't change," removing a question from their
+  mind before they even ask it.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">let — but it never changes</div>
+      <pre><code><span class="k">let</span> taxRate = <span class="n">0.2</span>;   <span class="c">// reassigned? no, never</span>
+<span class="k">const</span> total = price * (<span class="n">1</span> + taxRate);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">const — a promise it stays put</div>
+      <pre><code><span class="k">const</span> taxRate = <span class="n">0.2</span>;
+<span class="k">const</span> total = price * (<span class="n">1</span> + taxRate);</code></pre>
+    </figure>
+  </div>
+  <p>The rule is simple: default to <code>const</code>, and reach for <code>let</code> only when you genuinely
+  reassign the box later (a running tally, a loop counter). A <code>const</code> binding is <em>immutable</em> —
+  it can't be pointed at a new value — so every <code>let</code> you avoid is one less thing the reader must track.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>Keep scope small</h2>
+  <p>A variable's <strong>scope</strong> is the region of code where it's alive and usable. Declare a variable
+  right next to where it's first used, not far above — the less distance between "born" and "used," the less the
+  reader has to hold in their head.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Declared far from its use</div>
+      <pre><code><span class="k">function</span> <span class="f">checkout</span>(cart) {
+  <span class="k">const</span> total = <span class="f">sum</span>(cart);  <span class="c">// born here…</span>
+  <span class="f">greet</span>();
+  <span class="f">logVisit</span>();
+  <span class="k">return</span> <span class="f">charge</span>(total);   <span class="c">// …used way down here</span>
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Declared next to its use</div>
+      <pre><code><span class="k">function</span> <span class="f">checkout</span>(cart) {
+  <span class="f">greet</span>();
+  <span class="f">logVisit</span>();
+
+  <span class="k">const</span> total = <span class="f">sum</span>(cart);  <span class="c">// born right before use</span>
+  <span class="k">return</span> <span class="f">charge</span>(total);
+}</code></pre>
+    </figure>
+  </div>
+  <p>Smaller scope = a shorter distance to remember, fewer chances to misuse the variable, and an easier job later
+  when you split the function up. A variable that lives for two lines can't surprise you the way one that lives for
+  fifty can.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>Don't mutate shared data</h2>
+  <p>To <em>mutate</em> is to change data in place. Changing data that <em>someone else</em> handed you is a
+  <strong>side effect</strong> — a change that reaches beyond the function, out of the reader's
+  sight.<span class="cite"><a href="#r1">1</a></span> Prefer to return a fresh value and leave the caller's data
+  exactly as it was.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Mutates the caller's array</div>
+      <pre><code><span class="k">function</span> <span class="f">addItem</span>(cart, item) {
+  cart.<span class="f">push</span>(item);  <span class="c">// changes the caller's data!</span>
+  <span class="k">return</span> cart;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Returns a new array</div>
+      <pre><code><span class="k">function</span> <span class="f">addItem</span>(cart, item) {
+  <span class="k">return</span> [...cart, item]; <span class="c">// theirs untouched</span>
+}</code></pre>
+    </figure>
+  </div>
+  <p>The <code>...</code> spread copies the old items into a brand-new array, then adds one more. The caller's
+  <code>cart</code> is never touched, so nothing changes behind anyone's back. A function that takes inputs and
+  returns a value <em>without</em> reaching outside itself is called <strong>pure</strong> — the easiest kind of
+  code to trust and to test.</p>
+
+  <!-- ===== SECTION 5 ===== -->
+  <h2><span class="num">5</span>Small honesty habits</h2>
+  <p>Two tiny habits stop values from lying to you. First, compare with <code>===</code>, not <code>==</code>:
+  the strict form never coerces types, so <code>"1" === 1</code> is safely <code>false</code>. Second, give a
+  parameter its fallback with a <em>default</em>, not with <code>||</code>.<span class="cite"><a href="#r2">2</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">|| fallback, buried inside</div>
+      <pre><code><span class="k">function</span> <span class="f">greet</span>(name) {
+  <span class="k">const</span> who = name || <span class="s">"Guest"</span>;
+  <span class="k">return</span> <span class="s">`Hi, ${who}!`</span>;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Default parameter, stated once</div>
+      <pre><code><span class="k">function</span> <span class="f">greet</span>(name = <span class="s">"Guest"</span>) {
+  <span class="k">return</span> <span class="s">`Hi, ${name}!`</span>;
+}</code></pre>
+    </figure>
+  </div>
+  <p>The default parameter says the fallback once, right where the reader looks for it — the signature. It also
+  dodges a trap: <code>name || "Guest"</code> also fires for valid-but-falsy inputs like the empty string, whereas
+  a default only fills in when the argument is truly missing.</p>
+
+  <!-- ===== INTERACTIVE: FAULT-FINDER ===== -->
+  <h2><span class="num">6</span><code>let</code> or <code>const</code> — and what's the smell?</h2>
+  <p>Here's the real skill: catching the loose habit in the wild. Click each line to see why it hurts and the
+  cleaner version.</p>
+  <div class="faultfinder">
+    <div class="ff-q">What's off in each line — and what's the fix?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="<code>PI</code> is never reassigned, yet <code>let</code> invites the reader to wonder whether it might be."
+          data-fix="<code>const PI = 3.14159;</code> — <code>const</code> promises the value stays put."><code>let PI = 3.14159;</code><span class="ff-tag">const</span></li>
+      <li class="ff-item"
+          data-cause="Loose <code>==</code> coerces types, so the string &quot;42&quot; can quietly pass as the number 42."
+          data-fix="<code>if (id === &quot;42&quot;)</code> — strict <code>===</code> compares without any coercion."><code>if (id == "42")</code><span class="ff-tag">equality</span></li>
+      <li class="ff-item"
+          data-cause="Pushing onto a passed-in array mutates the caller's data behind their back — a side effect."
+          data-fix="<code>return [...arr, x];</code> — hand back a new array and leave the caller's alone."><code>arr.push(x)</code> on an argument<span class="ff-tag">mutation</span></li>
+      <li class="ff-item"
+          data-cause="The <code>||</code> fallback also fires for valid falsy inputs, like an empty string or 0."
+          data-fix="<code>function greet(name = &quot;Guest&quot;)</code> — a default parameter states it once, in the signature."><code>const n = name || "Guest"</code><span class="ff-tag">default</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">7</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read sections 2 to 5 above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">You declare a value you never reassign anywhere. Which keyword should you reach for?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="const announces the value never changes, removing a question from the reader's mind. Default to it.">const, since the value is never reassigned anywhere</button>
+      <button class="opt" data-feedback="let is for boxes you actually reassign — a tally or counter. Prefer const when nothing changes.">let, the modern default you should reach for first</button>
+      <button class="opt" data-feedback="var has confusing scope rules and is best avoided in new code. Prefer const, or let if needed.">var, the classic keyword that still works fine here</button>
+      <button class="opt" data-feedback="The keyword is a signal to the reader, so it does matter — const says the least, so it wins.">any of them, the keyword you choose does not matter</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See section 4.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">What's wrong with a function that does <code>cart.push(item)</code> on its argument?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="It changes data the caller owns, out of their sight. Return a new array with spread instead.">it mutates the caller's data — a hidden side effect</button>
+      <button class="opt" data-feedback="Speed isn't the issue here; the trouble is the invisible change to data the caller still holds.">it runs slower than building a fresh new array here</button>
+      <button class="opt" data-feedback="push works fine on an empty array — it doesn't throw. The real problem is the hidden mutation.">it will throw an error whenever the array is empty</button>
+      <button class="opt" data-feedback="It isn't fine: the caller's array is silently changed. Prefer returning a new array untouched.">nothing at all, pushing to an argument is just fine</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 5.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Loose <code>x == "1"</code> can pass for the number 1. What's the clean fix?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Strict === compares value and type with no coercion, so &quot;1&quot; and 1 stay distinct. This is the fix.">use ===, strict equality that never coerces types</button>
+      <button class="opt" data-feedback="Converting everything to a string papers over the real fix. Just compare strictly with ===.">wrap the value in String() before you compare it</button>
+      <button class="opt" data-feedback="A comment can drift out of date; strict === can't. Fix the code, don't annotate the smell.">add a comment warning the reader about coercion</button>
+      <button class="opt" data-feedback="Relying on == coercion is the smell itself — it's what let a string match a number. Use ===.">keep ==, its loose coercion is what you wanted</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Tighten it up</h3>
+    <p>This function works, but it's loose in three ways: a <code>let</code> for a value that never changes, a
+    loose <code>==</code>, and an in-place mutation of the argument. Rewrite it with <code>const</code>,
+    <code>===</code>, and no mutation (return a new array).</p>
+    <pre><code><span class="k">function</span> <span class="f">applyDiscount</span>(items, code) {
+  <span class="k">let</span> rate = <span class="n">0.1</span>;
+  <span class="k">if</span> (code == <span class="s">"SAVE"</span>) {
+    items.<span class="f">push</span>({ discount: rate });
+  }
+  <span class="k">return</span> items;
+}</code></pre>
+    <p class="go">→ Paste your rewrite back to me and I'll give you feedback line by line. There's no single perfect
+    answer — clean code is a series of small judgement calls, and that's exactly what we're practising.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>const by default</strong> — reach for <code>let</code> only when you truly reassign the box.</li>
+      <li><strong>Keep scope small</strong> — declare a variable right next to where it's first used.</li>
+      <li><strong>Don't mutate shared data</strong> — return a new value; leave the caller's data untouched.</li>
+      <li><strong>Small honesty habits</strong> — compare with <code>===</code>; give fallbacks with default parameters.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Ch. 2 "Meaningful Names" &amp; Ch. 6 "Objects and Data Structures"</a></div>
+      <div class="desc">Ch. 2 covers variables and small scope; Ch. 6 covers keeping data honest and side effects. Free
+      JS companion with the same rules and more snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#variables" target="_blank" rel="noopener">clean-code-javascript → Variables</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Fuzzy on when <code>let</code> is actually needed, or why a
+    mutation is a "side effect"? Paste the line into chat. The fastest way to learn is to interrogate the parts
+    that don't click yet. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#variable">variable</a>,
+    <a href="../reference/glossary.html#scope">scope</a>,
+    <a href="../reference/glossary.html#immutable">immutable</a>,
+    <a href="../reference/glossary.html#side-effect">side effect</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 2
+    "Meaningful Names" (variables &amp; scope) and Ch. 6 "Objects and Data Structures" (mutation &amp; side
+    effects). <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — Variables (default parameters over short-circuiting,
+    prefer <code>const</code>). <a href="https://github.com/ryanmcdermott/clean-code-javascript#variables" target="_blank" rel="noopener">GitHub</a>.</li>
+    <li id="r3">MDN Web Docs — <code>const</code> declaration (a constant binding cannot be reassigned).
+    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const" target="_blank" rel="noopener">developer.mozilla.org</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0001-meaningful-names.html">
+      <div class="dir">← Prev · L1</div>
+      <div class="ttl">Meaningful Names</div>
+    </a>
+    <a class="next" href="0003-formatting.html">
+      <div class="dir">Next · L3</div>
+      <div class="ttl">Formatting &amp; Structure →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L2 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clean-code · Programming from first principles, done well</title>
+<meta name="description" content="A hands-on course that teaches programming in JavaScript from first principles — braiding each core concept with the clean-code habit that makes it readable. Built on Robert C. Martin's Clean Code, with interactive lessons and a live tutor.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="#phase-1">Lessons</a>
+      <a href="reference/checklist.html">The Card</a>
+      <a href="reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap-wide">
+    <p class="kicker">Programming from first principles · JavaScript</p>
+    <h1>Learn to code.<br>Learn to code <em>well</em>.</h1>
+    <p>Most people learn to make code <strong>run</strong>, then spend years unlearning bad habits. This
+    course teaches each idea — variables, functions, objects, tests — <strong>together with the habit that
+    keeps it clean</strong>, so good practice is your foundation, not a retrofit. Built on Robert C. Martin's
+    <em>Clean Code</em>, in the language of the modern web.</p>
+  </div>
+</section>
+
+<main class="wrap-wide">
+
+  <div class="callout mission" style="margin-top:2rem">
+    <div class="callout-label">◎ The mission</div>
+    <p>Durable, from-first-principles programming ability in JavaScript — the kind that <em>stays</em> — for
+    someone who has dabbled but never had it stick. Every lesson is short, hands-on, and ends with a task you
+    do live with your tutor. <a href="reference/checklist.html">The Clean Code Card</a> ·
+    <a href="reference/glossary.html">Glossary</a> · <a href="RESOURCES.md">Resources</a> ·
+    <a href="MISSION.md">Mission</a></p>
+  </div>
+
+  <!-- ===================== PHASE 1 ===================== -->
+  <div class="phase" id="phase-1">
+    <div class="phase-head">
+      <span class="ph-n">Phase 1</span>
+      <h2>Code Is for Humans</h2>
+      <span class="ph-tag">the foundation — code is read far more than it's written</span>
+    </div>
+    <p class="phase-intro">Before syntax, the mindset: code is a thing people read. These three lessons give
+    you the raw materials — names, values, and layout — and the habit of making each one speak for itself.</p>
+    <ul class="lesson-list">
+      <a class="lesson-card" href="lessons/0001-meaningful-names.html">
+        <span class="code">L1</span>
+        <span><span class="t">Meaningful Names</span>
+        <span class="d">The fastest win in all of programming: names that reveal intent. Rename a messy snippet live.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0002-values-variables-types.html">
+        <span class="code">L2</span>
+        <span><span class="t">Values, Variables &amp; Types</span>
+        <span class="d">The raw material of every program — and why <code>const</code> and small scopes keep it honest.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0003-formatting.html">
+        <span class="code">L3</span>
+        <span><span class="t">Formatting &amp; Structure</span>
+        <span class="d">Whitespace, ordering and vertical density — laying code out like prose a person can read.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+    </ul>
+  </div>
+
+  <!-- ===================== PHASE 2 ===================== -->
+  <div class="phase" id="phase-2">
+    <div class="phase-head">
+      <span class="ph-n">Phase 2</span>
+      <h2>Functions</h2>
+      <span class="ph-tag">the heart of the book — and of your code</span>
+    </div>
+    <p class="phase-intro">Functions are where programs are really built. Martin spends more on them than
+    anything else. You'll learn to make them small, single-purpose, and named so well the comments melt away.</p>
+    <ul class="lesson-list">
+      <a class="lesson-card" href="lessons/0004-functions-do-one-thing.html">
+        <span class="code">L4</span>
+        <span><span class="t">Functions I · Do One Thing</span>
+        <span class="d">Small, one job, one level of abstraction. Extract till you drop. The single highest-leverage habit.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0005-functions-arguments-side-effects.html">
+        <span class="code">L5</span>
+        <span><span class="t">Functions II · Arguments &amp; Side Effects</span>
+        <span class="d">Few arguments, no flag arguments, no surprises — separate asking from doing.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0006-comments.html">
+        <span class="code">L6</span>
+        <span><span class="t">Comments</span>
+        <span class="d">Why a comment is often an apology for unclear code — and the rare few worth writing.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+    </ul>
+  </div>
+
+  <!-- ===================== THE CARD FEATURE ===================== -->
+  <div class="phase" id="the-card">
+    <div class="phase-head">
+      <span class="ph-n">Keep it close</span>
+      <h2>The reference you keep open</h2>
+      <span class="ph-tag">print it · pin it by your screen</span>
+    </div>
+    <p class="phase-intro">Every rule in the course, distilled onto one printable card — the checklist to run
+    over your own code before you call it done.</p>
+    <div class="feature">
+      <span class="big">🃏</span>
+      <div>
+        <h3>The Clean Code Card</h3>
+        <p>Names, functions, comments, errors, tests — the whole course as a one-page checklist you can hold
+        against any diff. Grows as you finish each phase.</p>
+      </div>
+      <a class="cta" href="reference/checklist.html">Open the Card →</a>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 3 ===================== -->
+  <div class="phase" id="phase-3">
+    <div class="phase-head">
+      <span class="ph-n">Phase 3</span>
+      <h2>Data, Errors &amp; Types</h2>
+      <span class="ph-tag">shaping information, and handling what goes wrong</span>
+    </div>
+    <p class="phase-intro">Programs are data plus the things that happen to it. Here you learn to shape data
+    cleanly, deal with failure without hiding it, and let TypeScript check your intent for you.</p>
+    <ul class="lesson-list">
+      <a class="lesson-card" href="lessons/0007-objects-and-data.html">
+        <span class="code">L7</span>
+        <span><span class="t">Objects vs. Data Structures</span>
+        <span class="d">When to hide data behind behaviour and when to expose it — and the "Law of Demeter".</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0008-error-handling.html">
+        <span class="code">L8</span>
+        <span><span class="t">Error Handling</span>
+        <span class="d">Throw, don't return codes. Fail loudly and early. Never return (or pass) <code>null</code>.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0009-typescript-intent.html">
+        <span class="code">L9</span>
+        <span><span class="t">TypeScript · Intent Made Explicit</span>
+        <span class="d">Types as documentation the machine checks for you. The natural next step for JS.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+    </ul>
+  </div>
+
+  <!-- ===================== PHASE 4 ===================== -->
+  <div class="phase" id="phase-4">
+    <div class="phase-head">
+      <span class="ph-n">Phase 4</span>
+      <h2>Confidence</h2>
+      <span class="ph-tag">the safety net that makes clean code possible</span>
+    </div>
+    <p class="phase-intro">You can only keep code clean if you can change it without fear. Tests are that
+    licence. Then classes — bundling data and behaviour with a single responsibility.</p>
+    <ul class="lesson-list">
+      <a class="lesson-card" href="lessons/0010-unit-tests-tdd.html">
+        <span class="code">L10</span>
+        <span><span class="t">Unit Tests &amp; TDD</span>
+        <span class="d">The three laws of TDD, F.I.R.S.T, one idea per test — the net that lets you refactor freely.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0011-classes.html">
+        <span class="code">L11</span>
+        <span><span class="t">Classes</span>
+        <span class="d">Small, cohesive, one reason to change. The Single Responsibility Principle in practice.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+    </ul>
+  </div>
+
+  <!-- ===================== PHASE 5 ===================== -->
+  <div class="phase" id="phase-5">
+    <div class="phase-head">
+      <span class="ph-n">Phase 5</span>
+      <h2>Putting It Together</h2>
+      <span class="ph-tag">seeing rot, and the whole picture</span>
+    </div>
+    <p class="phase-intro">The payoff: learn to smell bad code and refactor it safely, then step back and see
+    the handful of rules that quietly produce every clean design.</p>
+    <ul class="lesson-list">
+      <a class="lesson-card" href="lessons/0012-code-smells-refactoring.html">
+        <span class="code">L12</span>
+        <span><span class="t">Code Smells &amp; Refactoring</span>
+        <span class="d">Name the rot — duplication, long functions, feature envy — and remove it in safe small steps.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+      <a class="lesson-card" href="lessons/0013-simple-design.html">
+        <span class="code">L13</span>
+        <span><span class="t">Simple Design · Capstone</span>
+        <span class="d">Kent Beck's four rules of simple design — how everything you've learned adds up to one idea.</span></span>
+        <span class="status-pill ready">Ready</span>
+      </a>
+    </ul>
+  </div>
+
+  <div class="callout note">
+    <div class="callout-label">⌁ How this works</div>
+    <p>Work through the lessons in order — each is short and ends with a task you paste back to me for
+    feedback. I'm your tutor: run Claude Code in this folder and say <em>"I'm on Lesson 1"</em>, ask anything,
+    or paste your code for a line-by-line critique. Stuck, curious, or want to jump ahead? Just say so.</p>
+  </div>
+
+  <p class="pagefoot">
+    clean-code — a personal, hands-on course built with <a href="https://claude.com/claude-code">Claude Code</a>.<br>
+    Learn programming from first principles, cleanly, on the shoulders of Robert C. Martin's <em>Clean Code</em>.
+  </p>
+</main>
+</body>
+</html>

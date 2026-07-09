@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L8 · Error Handling</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 3 · Data, Errors &amp; Types · L8</p>
+  <h1 class="lesson-title">Error Handling</h1>
+  <p class="lesson-sub">Things go wrong. Clean code deals with failure <em>loudly and early</em> — it never
+  quietly pretends everything is fine.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🧠 Handle failure without hiding it</span><span class="sep">•</span>
+    <span class="tag indigo">Data &amp; Errors</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Every program hits things it can't do: a missing record, an empty balance, a network that drops. The
+    difference between robust code and fragile code isn't <em>whether</em> failure happens — it's what happens
+    <strong>next</strong>. Handle it well and a bug announces itself the instant it appears. Handle it badly and
+    the same bug travels silently through ten functions before crashing somewhere unrelated at 2 a.m.<span
+    class="cite"><a href="#r1">1</a></span> This lesson is about making failure <strong>impossible to
+    ignore</strong>.</p>
+  </div>
+
+  <p>Four habits do most of the work. In each pair below the two snippets try to do the <em>same job</em> — one
+  hides the failure, the other surfaces it. Read the left, then the right, and notice which one you'd trust
+  running your bank account.</p>
+
+  <!-- ===== RULE 1 ===== -->
+  <h2><span class="num">1</span>Throw, don't return error codes</h2>
+  <p>When a function signals failure by returning a special value — <code>-1</code>, <code>false</code>, an error
+  object — every single caller has to <em>remember</em> to check it. And they won't. Miss one check and the bad
+  value flows onward, corrupting everything downstream. Instead, <strong>throw an exception</strong>: a signal
+  that stops normal flow until someone deliberately handles it.<span class="cite"><a href="#r3">3</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Error code, easily ignored</div>
+      <pre><code><span class="k">function</span> <span class="f">withdraw</span>(account, amount) {
+  <span class="k">if</span> (amount &gt; account.balance) <span class="k">return</span> <span class="n">-1</span>;
+  account.balance -= amount;
+  <span class="k">return</span> <span class="n">0</span>;
+}
+<span class="c">// every caller must remember this check:</span>
+<span class="k">if</span> (<span class="f">withdraw</span>(acct, <span class="n">50</span>) === <span class="n">-1</span>) { <span class="c">/* ... */</span> }</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Exception, impossible to miss</div>
+      <pre><code><span class="k">function</span> <span class="f">withdraw</span>(account, amount) {
+  <span class="k">if</span> (amount &gt; account.balance) {
+    <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"Insufficient funds"</span>);
+  }
+  account.balance -= amount;
+}
+<span class="c">// forget to handle it and the program stops:</span>
+<span class="f">withdraw</span>(acct, <span class="n">50</span>);</code></pre>
+    </figure>
+  </div>
+  <p>An <strong>exception</strong> is a value your code <em>throws</em> to abandon the current path and jump to
+  the nearest <code>catch</code>. The magic is that it <em>cannot</em> be silently ignored — an unhandled
+  exception halts the program, which is exactly what you want when money is on the line.</p>
+
+  <!-- ===== RULE 2 ===== -->
+  <h2><span class="num">2</span>Fail fast with guard clauses</h2>
+  <p>Don't wrap the real work in ever-deeper <code>if</code> blocks. Check your assumptions at the <em>top</em>
+  and throw the moment one is broken. This is called <strong>failing fast</strong>: refuse bad input at the door
+  rather than letting it wander in and break something three screens later.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Nested, happy path buried</div>
+      <pre><code><span class="k">function</span> <span class="f">sendWelcome</span>(user) {
+  <span class="k">if</span> (user) {
+    <span class="k">if</span> (user.email) {
+      <span class="f">mail</span>(user.email, <span class="s">"Welcome!"</span>);
+    }
+  }
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Guarded, happy path flat</div>
+      <pre><code><span class="k">function</span> <span class="f">sendWelcome</span>(user) {
+  <span class="k">if</span> (!user) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"user required"</span>);
+  <span class="k">if</span> (!user.email) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"email required"</span>);
+
+  <span class="f">mail</span>(user.email, <span class="s">"Welcome!"</span>);
+}</code></pre>
+    </figure>
+  </div>
+  <p>The guarded version reads as a contract: <em>here's what I need; if you don't give it, I stop right now.</em>
+  The important line — the one that actually does the work — sits flat at the left margin instead of hiding
+  inside three levels of nesting.</p>
+
+  <!-- ===== RULE 3 ===== -->
+  <h2><span class="num">3</span>Don't return null (or pass it)</h2>
+  <p>Returning <code>null</code> just moves the problem to the caller: now <em>they</em> must remember an
+  <code>if (x !== null)</code> check, everywhere, forever. Miss one and you get the classic <em>"cannot read
+  property of null"</em> crash. Prefer to <strong>throw</strong> when something is genuinely missing, or return a
+  <strong>safe default</strong> — for list-returning functions, an empty array — so callers never have to
+  branch.<span class="cite"><a href="#r2">2</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">null spreads checks everywhere</div>
+      <pre><code><span class="k">function</span> <span class="f">findUser</span>(id) {
+  <span class="k">return</span> db.<span class="f">get</span>(id) || <span class="k">null</span>;
+}
+
+<span class="k">const</span> user = <span class="f">findUser</span>(id);
+<span class="k">if</span> (user !== <span class="k">null</span>) {   <span class="c">// forget this = crash</span>
+  user.<span class="f">greet</span>();
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">throw, or hand back a safe default</div>
+      <pre><code><span class="k">function</span> <span class="f">findUser</span>(id) {
+  <span class="k">const</span> user = db.<span class="f">get</span>(id);
+  <span class="k">if</span> (!user) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">`No user ${id}`</span>);
+  <span class="k">return</span> user;
+}
+<span class="f">findUser</span>(id).<span class="f">greet</span>();   <span class="c">// no null check needed</span>
+
+<span class="c">// lists: return [] instead of null</span>
+<span class="k">function</span> <span class="f">activeUsers</span>() { <span class="k">return</span> matches ?? []; }</code></pre>
+    </figure>
+  </div>
+  <p>An empty array is a gift: <code>activeUsers().forEach(...)</code> just does nothing when there's nobody,
+  no guard required. The same courtesy applies in reverse — don't <em>pass</em> <code>null</code> into functions
+  either; it only pushes the same defensive check onto them.</p>
+
+  <!-- ===== RULE 4 ===== -->
+  <h2><span class="num">4</span>Don't swallow caught errors</h2>
+  <p>An empty <code>catch</code>, or one that only logs and then carries on, is worse than no <code>catch</code>
+  at all: it takes a loud failure and <em>silences</em> it. The program limps forward on broken state, and the
+  real bug surfaces far away, disguised as something else.<span class="cite"><a href="#r2">2</a></span> When you
+  catch, do something real — recover, retry, tell the user — or <strong>rethrow</strong>.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Swallowed, bug hidden</div>
+      <pre><code><span class="k">try</span> {
+  <span class="f">doWork</span>();
+} <span class="k">catch</span> (e) {
+  <span class="f">console</span>.<span class="f">log</span>(e);
+}
+<span class="c">// ...code runs on as if nothing broke</span></code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Handled, or passed up</div>
+      <pre><code><span class="k">try</span> {
+  <span class="f">doWork</span>();
+} <span class="k">catch</span> (e) {
+  <span class="f">notifyUser</span>(<span class="s">"Save failed — try again."</span>);
+  <span class="k">throw</span> e;   <span class="c">// or recover — never just continue</span>
+}</code></pre>
+    </figure>
+  </div>
+  <p>Logging isn't handling. A line in a console nobody reads doesn't fix the broken state you're now sitting on.
+  If you genuinely can't deal with an error here, let it travel up to someone who can.</p>
+
+  <!-- ===== INTERACTIVE: SMELL-FINDER ===== -->
+  <h2><span class="num">5</span>Spot the smell</h2>
+  <p>The real skill is catching these in the wild. Click each line to see why it's dangerous and the cleaner
+  version.</p>
+  <div class="faultfinder">
+    <div class="ff-q">What's wrong with this error handling?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="Returning <code>-1</code> on failure means every caller must remember to test for it — and sooner or later one won't, so the bad value flows on undetected."
+          data-fix="<code>throw new Error(&quot;Insufficient funds&quot;)</code> instead — an exception can't be silently skipped."><code>return -1;</code> on failure<span class="ff-tag">Error code</span></li>
+      <li class="ff-item"
+          data-cause="An empty <code>catch</code> swallows the exception whole. The failure vanishes and the program keeps running on broken state."
+          data-fix="Handle it meaningfully — recover, notify, retry — or <code>throw e;</code> to pass it up. Never catch to do nothing."><code>catch (e) {}</code><span class="ff-tag">Swallowed</span></li>
+      <li class="ff-item"
+          data-cause="A finder that returns <code>null</code>, used without a null check, crashes the moment you touch the result — often far from the real cause."
+          data-fix="Throw when the record is missing, or return a safe default so callers never have to branch on <code>null</code>."><code>findUser(id).greet()</code><span class="ff-tag">Null</span></li>
+      <li class="ff-item"
+          data-cause="Five levels of nested <code>if</code> before the real work buries the happy path and hides which condition actually matters."
+          data-fix="Invert it: guard clauses at the top that fail fast, then the real work flat at the left margin."><code>if (a) { if (b) { if (c) {...} } }</code><span class="ff-tag">Nesting</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read section 1 above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">A <code>withdraw</code> function returns <code>-1</code> when it fails. What's cleaner?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="An exception stops the program unless someone deliberately handles it — no caller can silently skip the failure. This is section 1.">Throw an exception the caller cannot ignore</button>
+      <button class="opt" data-feedback="Callers forget to check false just as easily as they forget -1. The signal is still ignorable.">Return false and trust callers to check it</button>
+      <button class="opt" data-feedback="A global flag is even easier to miss, and now two callers can race to read it. Worse, not better.">Set a global error flag for callers to read</button>
+      <button class="opt" data-feedback="Finishing a withdrawal that should have failed corrupts the balance — the exact bug we're avoiding.">Log the problem and finish the withdrawal</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See section 2.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">What does a guard clause at the top of a function let you do?</div>
+    <div class="q-options">
+      <button class="opt" data-feedback="Nesting the checks is the problem guard clauses solve — it buries the real work deeper, not flatter.">Nest each check so the logic reads downward</button>
+      <button class="opt" data-correct data-feedback="Reject bad input immediately, then the real work sits flat and readable at the left margin. This is failing fast.">Fail fast and keep the happy path unindented</button>
+      <button class="opt" data-feedback="Silently returning a default can hide a genuine error. A guard's job is to throw on bad input, not paper over it.">Return a default whenever the input is bad</button>
+      <button class="opt" data-feedback="The whole point is to check early, at the door — not to postpone validation to the last line.">Postpone every check to the last statement</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">A <code>catch</code> block that only logs the error and continues. The problem?</div>
+    <div class="q-options">
+      <button class="opt" data-feedback="It doesn't rethrow at all — that's the issue. The error is caught and then dropped, not passed up.">It rethrows too soon and crashes the caller</button>
+      <button class="opt" data-correct data-feedback="Logging isn't handling. The failure is silenced, the program runs on broken state, and the bug resurfaces elsewhere.">It swallows the error and hides the real bug</button>
+      <button class="opt" data-feedback="Console noise isn't the danger here — the danger is that a real failure was quietly ignored.">It logs twice and floods the console output</button>
+      <button class="opt" data-feedback="There's no guard clause involved; the flaw is that a caught error leads to no real action.">It repeats a check the guard clause covered</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Make the failures loud</h3>
+    <p>This function hides every failure — it returns error codes, hands back <code>null</code>, and nests the
+    real work deep inside. Refactor it: <strong>throw</strong> instead of returning codes, add
+    <strong>guard clauses</strong> that fail fast, and <strong>stop returning null</strong>.</p>
+    <pre><code><span class="k">function</span> <span class="f">chargeCard</span>(cart, card) {
+  <span class="k">if</span> (cart) {
+    <span class="k">if</span> (cart.items.length &gt; <span class="n">0</span>) {
+      <span class="k">if</span> (card &amp;&amp; card.valid) {
+        <span class="k">const</span> total = <span class="f">sum</span>(cart.items);
+        <span class="k">if</span> (card.limit &lt; total) <span class="k">return</span> <span class="n">-1</span>;
+        <span class="k">return</span> <span class="f">receiptFor</span>(total);
+      }
+    }
+  }
+  <span class="k">return</span> <span class="k">null</span>;
+}</code></pre>
+    <p class="go">→ Paste your rewrite back to me and I'll go through it line by line. There's no single right
+    answer — where to throw versus where to return a default is a judgement call, and that's exactly what
+    we'll practise.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Throw, don't return codes</strong> — an exception can't be silently ignored the way a
+      <code>-1</code> or <code>false</code> can.</li>
+      <li><strong>Fail fast</strong> — guard clauses at the top reject bad input early and keep the happy path
+      unindented.</li>
+      <li><strong>Don't return or pass null</strong> — throw when something's missing, or hand back a safe
+      default like an empty array.</li>
+      <li><strong>Never swallow an error</strong> — handle it meaningfully or rethrow; a log-and-continue
+      <code>catch</code> just hides the bug.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 7, "Error Handling"</a></div>
+      <div class="desc">Where "use exceptions rather than return codes", "write your try-catch-finally first" and
+      "don't return null" all come from. Free JS companion with runnable snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#error-handling" target="_blank" rel="noopener">clean-code-javascript → Error Handling</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure whether a given failure should throw or return a safe
+    default? Wondering when swallowing an error is actually fine? Paste your code in chat. The fastest way to
+    learn is to interrogate the parts that don't click yet. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#exception">exception</a>,
+    <a href="../reference/glossary.html#fail-fast">fail-fast</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 7 —
+    "Error Handling". The chapter this lesson is built on.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Error Handling" (use exceptions, don't ignore caught
+    errors, don't return null).
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#error-handling" target="_blank" rel="noopener">github.com/ryanmcdermott/clean-code-javascript</a>.</li>
+    <li id="r3">MDN Web Docs. <i>throw</i> — the JavaScript statement that raises an exception.
+    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/throw" target="_blank" rel="noopener">developer.mozilla.org</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0007-objects-and-data.html">
+      <div class="dir">← Prev · L7</div>
+      <div class="ttl">Objects vs. Data Structures</div>
+    </a>
+    <a class="next" href="0009-typescript-intent.html">
+      <div class="dir">Next · L9</div>
+      <div class="ttl">TypeScript · Intent Made Explicit →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L8 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

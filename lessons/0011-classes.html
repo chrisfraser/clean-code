@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L11 · Classes</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 4 · Confidence · L11</p>
+  <h1 class="lesson-title">Classes</h1>
+  <p class="lesson-sub">A class bundles related data with the behaviour that acts on it — so keep each one
+  small, and about exactly one thing.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🧠 Bundling data with behaviour</span><span class="sep">•</span>
+    <span class="tag indigo">Confidence</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>You already know how to name things, write small functions, and hide data behind an object. A
+    <strong>class</strong> is the next tool up: a template that keeps a bunch of related data and the behaviour
+    that works on it <em>together</em>, in one place. That's powerful — and easy to abuse. The single most
+    valuable habit here is restraint: one class, one job.<span class="cite"><a href="#r1">1</a></span> Learn to
+    feel when a class is quietly hoarding responsibilities and you'll write code that stays easy to change.</p>
+  </div>
+
+  <p>Below we build the idea up in five short steps: what a class <em>is</em>, why it should stay small, the one
+  rule that keeps it small (the <strong>Single Responsibility Principle</strong>), how <strong>cohesion</strong>
+  tells you when a method is in the wrong home, and why leaning on <strong>abstractions</strong> keeps classes
+  loosely joined.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>What a class is</h2>
+  <p>A <strong>class</strong> is a template that bundles related data — its <em>fields</em> — with the
+  <em>methods</em> that operate on that data. Create one with <code>new</code> and you get an
+  <a href="../reference/glossary.html#object">object</a>: a live thing carrying its own values and knowing how to
+  act on them. In Lesson 7 you saw an object hide its data behind behaviour; a class is the mould you stamp those
+  objects out of.</p>
+  <figure class="codefig">
+    <div class="difflabel">Data (fields) + behaviour (methods), together</div>
+    <pre><code><span class="k">class</span> <span class="f">Rectangle</span> {
+  <span class="f">constructor</span>(w, h) {
+    this.w = w;
+    this.h = h;
+  }
+  <span class="f">area</span>() {
+    <span class="k">return</span> this.w * this.h;
+  }
+}</code></pre>
+  </figure>
+  <p><code>w</code> and <code>h</code> are the data this rectangle carries; <code>area()</code> is behaviour that
+  uses that data. Call <code>new Rectangle(3, 4)</code> and you get an object that knows its own dimensions
+  <em>and</em> how to compute its area. Data and the code that acts on it live in one box, under one name.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Classes should be small</h2>
+  <p>Martin's first rule for classes is that they should be small; his second is that they should be smaller than
+  that.<span class="cite"><a href="#r1">1</a></span> But "small" here isn't counted in <em>lines</em> — it's
+  counted in <strong>responsibilities</strong>. A five-line class can still do too much. The quickest tell is the
+  name: vague words like <code>Manager</code>, <code>Processor</code>, or <code>Super</code>, or two nouns
+  stapled together with <code>and</code>, are a class quietly admitting it does more than one job.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Name hints at hoarding</div>
+      <pre><code><span class="c">// vague verbs → many jobs</span>
+<span class="k">class</span> <span class="f">UserManager</span> {}
+<span class="k">class</span> <span class="f">DataProcessorAndFormatter</span> {}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Name = one clear job</div>
+      <pre><code><span class="k">class</span> <span class="f">UserValidator</span> {}
+<span class="k">class</span> <span class="f">DataProcessor</span> {}
+<span class="k">class</span> <span class="f">DataFormatter</span> {}</code></pre>
+    </figure>
+  </div>
+  <p>If you can't name a class in a short phrase without reaching for <code>and</code> or a fuzzy catch-all word,
+  that's the smell: it's holding more jobs than one class should.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>The Single Responsibility Principle</h2>
+  <p>Here's the rule that keeps classes small. The <strong>Single Responsibility Principle</strong> says a class
+  should have <em>one reason to change</em> — one job, answering to one stakeholder.<span class="cite"><a href="#r1">1</a></span>
+  The <code>User</code> on the left does three: it <em>validates</em> its own input (changes when the rules do),
+  <em>saves</em> itself to the database (changes when storage does), and <em>sends</em> a welcome email (changes
+  when marketing does). Three reasons to change, three unrelated owners tugging at one file. Split them.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Three jobs, three reasons to change</div>
+      <pre><code><span class="k">class</span> <span class="f">User</span> {
+  <span class="f">validate</span>()    {<span class="c">/* check email */</span>}
+  <span class="f">save</span>()        {<span class="c">/* write to DB */</span>}
+  <span class="f">sendWelcome</span>() {<span class="c">/* email user */</span>}
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One job each</div>
+      <pre><code><span class="k">class</span> <span class="f">User</span> {
+  <span class="f">validate</span>() {<span class="c">/* its own data */</span>}
+}
+<span class="k">class</span> <span class="f">UserRepository</span> {
+  <span class="f">save</span>(user) {<span class="c">/* DB */</span>}
+  <span class="f">load</span>(id)   {<span class="c">/* DB */</span>}
+}
+<span class="k">class</span> <span class="f">UserNotifier</span> {
+  <span class="f">sendWelcome</span>(user) {<span class="c">/* email */</span>}
+}</code></pre>
+    </figure>
+  </div>
+  <p>Now each class has a single owner. Change the validation rules and you touch <code>User</code> alone; swap
+  databases and only <code>UserRepository</code> moves. Fewer reasons to change means fewer surprises when you do.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>Cohesion — the methods should use the fields</h2>
+  <p><strong>Cohesion</strong> measures how tightly a class's methods actually use its data.<span class="cite"><a href="#r1">1</a></span>
+  In a cohesive class, every method touches one or more of the instance's fields — they all pull in the same
+  direction. When a method uses <em>none</em> of the fields, it's a hint: that method isn't really about this
+  class, and it belongs somewhere else.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Low cohesion — a method ignores every field</div>
+      <pre><code><span class="k">class</span> <span class="f">Invoice</span> {
+  <span class="f">constructor</span>(items) { this.items = items; }
+  <span class="f">total</span>() { <span class="k">return</span> <span class="f">sum</span>(this.items); }
+  <span class="c">// uses no field of Invoice:</span>
+  <span class="f">formatDate</span>(d) { <span class="k">return</span> d.<span class="f">toISOString</span>(); }
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Cohesive — every method uses the data</div>
+      <pre><code><span class="k">class</span> <span class="f">Invoice</span> {
+  <span class="f">constructor</span>(items) { this.items = items; }
+  <span class="f">total</span>() { <span class="k">return</span> <span class="f">sum</span>(this.items); }
+  <span class="f">count</span>() { <span class="k">return</span> this.items.length; }
+}
+<span class="c">// formatDate now lives in a date helper</span></code></pre>
+    </figure>
+  </div>
+  <p>Watching cohesion is a running SRP check: when methods stop sharing the fields, the class is trying to be
+  two classes, and cohesion tells you exactly where the seam is.</p>
+
+  <!-- ===== SECTION 5 ===== -->
+  <h2><span class="num">5</span>Depend on abstractions</h2>
+  <p>One more habit keeps classes easy to change: a class should lean on what another object can <em>do</em>, not
+  on its concrete internals. Depending on an ability rather than a specific class keeps
+  <strong>coupling</strong> loose, so you can swap one part without disturbing the other.<span class="cite"><a href="#r2">2</a></span>
+  The <code>Notifier</code> below never mentions email, SMS, or push — it only asks for something with a
+  <code>send()</code> method, so any channel that has one drops right in.</p>
+  <figure class="codefig">
+    <div class="difflabel">Depends on a capability (.send), not a concrete class</div>
+    <pre><code><span class="k">class</span> <span class="f">Notifier</span> {
+  <span class="f">constructor</span>(channel) { this.channel = channel; }
+  <span class="f">welcome</span>(user) {
+    this.channel.<span class="f">send</span>(<span class="s">`Hi, ${user.name}`</span>);
+  }
+}
+<span class="c">// email, SMS, push — anything with .send() fits</span></code></pre>
+  </figure>
+
+  <!-- ===== INTERACTIVE: FAULTFINDER ===== -->
+  <h2><span class="num">6</span>Does this class have one responsibility?</h2>
+  <p>The real skill is spotting an over-loaded class in the wild. Click each one to see why it breaks the rule and
+  how to fix it.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Which class is doing too much — and why?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="It <code>validate()</code>s, <code>saveToDb()</code>s, and <code>sendEmail()</code>s — three reasons to change wearing one class."
+          data-fix="Split by reason-to-change into <code>User</code> (data), <code>UserRepository</code> (storage), and <code>UserNotifier</code> (email)."><code>class UserManager { validate, saveToDb, sendEmail }</code><span class="ff-tag">3 jobs</span></li>
+      <li class="ff-item"
+          data-cause="The <code>and</code> in the name is a confession: processing and formatting are two separate jobs."
+          data-fix="Break it into a <code>DataProcessor</code> and a <code>DataFormatter</code>, each with one job."><code>class DataProcessorAndFormatter</code><span class="ff-tag">The &ldquo;and&rdquo;</span></li>
+      <li class="ff-item"
+          data-cause="Half its methods touch none of the instance's fields — they aren't really about this class."
+          data-fix="Move the field-free methods out. A cohesive class is one whose methods use its own data."><code>class Report { … } — half ignore every field</code><span class="ff-tag">Low cohesion</span></li>
+      <li class="ff-item"
+          data-cause="It <code>new</code>s a concrete <code>MySQLDatabase</code> inside itself — now it's welded to one database."
+          data-fix="Inject a database with the method it needs; depend on the injected abstraction, not the concrete class."><code>class OrderService { new MySQLDatabase() }</code><span class="ff-tag">Tight coupling</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">7</span>Check yourself</h2>
+  <p>Answer from memory — pulling these back out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the section on the Single Responsibility Principle.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">The Single Responsibility Principle says a class should have…?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="One reason to change means one job and one owner — that's the whole rule.">exactly one reason to change — one job</button>
+      <button class="opt" data-feedback="Method count isn't the measure; a class with many small methods can still do one job.">the fewest public methods it can offer</button>
+      <button class="opt" data-feedback="Field-per-method is unrelated. Cohesion is about methods using fields, not counting them.">one private field for each of its methods</button>
+      <button class="opt" data-feedback="Lines don't decide it. A short class can still juggle several responsibilities.">under a hundred lines in its class body</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See section 2 — small is about jobs, not size.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">A class is &ldquo;small&rdquo; when measured by…?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Responsibilities are the unit. A tiny class doing three jobs still isn't small.">its number of responsibilities, not lines</button>
+      <button class="opt" data-feedback="Line count is the tempting-but-wrong measure. A short class can still overreach.">its total line count summed over methods</button>
+      <button class="opt" data-feedback="Field count is a cohesion hint, not the measure of smallness. Count jobs instead.">how many instance fields it declares up top</button>
+      <button class="opt" data-feedback="Argument count is a function concern (Lesson 5), not what makes a class small.">the number of arguments its methods take</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 4 on cohesion.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Methods that use none of a class's fields suggest…?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="If a method ignores every field, it isn't really about this class — move it out.">low cohesion — they likely belong elsewhere</button>
+      <button class="opt" data-feedback="It's the opposite: a method using no fields drags cohesion down, not up.">high cohesion — the class is well designed</button>
+      <button class="opt" data-feedback="Coupling is about depending on other classes' internals, not about unused fields.">tight coupling — they lean on internals</button>
+      <button class="opt" data-feedback="Naming isn't the issue here; the method simply doesn't touch this class's data.">a naming smell — just rename the methods</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Find the three jobs, then split them</h3>
+    <p>This <code>Order</code> class works, but it's doing three different jobs at once. Name each responsibility
+    out loud, then sketch how you'd break it into three focused classes (what would you call them, and which
+    method goes where?).</p>
+    <pre><code><span class="k">class</span> <span class="f">Order</span> {
+  <span class="f">constructor</span>(items) { this.items = items; }
+  <span class="f">total</span>()        {<span class="c">/* add up the line items */</span>}
+  <span class="f">saveToDb</span>()     {<span class="c">/* write this order to the database */</span>}
+  <span class="f">printReceipt</span>() {<span class="c">/* format and print a paper receipt */</span>}
+}</code></pre>
+    <p class="go">→ Paste your three responsibilities and your split back to me and I'll give you feedback. There's
+    no single right answer — deciding where a seam goes is exactly the judgement we're practising.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li>A <strong>class</strong> bundles related data (fields) with the behaviour (methods) that acts on it.</li>
+      <li>Keep classes <strong>small</strong> — measured in responsibilities, not lines.</li>
+      <li>The <strong>Single Responsibility Principle</strong>: one reason to change, one job, one owner.</li>
+      <li>High <strong>cohesion</strong> — a class's methods use its fields; a method that uses none belongs elsewhere.</li>
+      <li>Depend on <strong>abstractions</strong> (what an object can do) to keep <strong>coupling</strong> loose.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 10, "Classes"</a></div>
+      <div class="desc">Where "classes should be small", the Single Responsibility Principle, and cohesion all come
+      from. Skim it after this lesson. Free JS companion with more snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#classes" target="_blank" rel="noopener">clean-code-javascript → Classes / SOLID</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure whether two jobs are really separate, or where a wobbly
+    method should live? Paste your class in chat and we'll find the seams together. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#object">object</a>,
+    <a href="../reference/glossary.html#single-responsibility">single responsibility</a>,
+    <a href="../reference/glossary.html#cohesion">cohesion</a>,
+    <a href="../reference/glossary.html#coupling">coupling</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 10 —
+    "Classes". Source of "classes should be small", the Single Responsibility Principle, and cohesion.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Classes" &amp; "SOLID". JavaScript adaptation covering
+    single responsibility and depending on abstractions.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#classes" target="_blank" rel="noopener">GitHub</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0010-unit-tests-tdd.html">
+      <div class="dir">← Prev · L10</div>
+      <div class="ttl">Unit Tests &amp; TDD</div>
+    </a>
+    <a class="next" href="0012-code-smells-refactoring.html">
+      <div class="dir">Next · L12</div>
+      <div class="ttl">Code Smells &amp; Refactoring →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L11 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

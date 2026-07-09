@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L10 · Unit Tests &amp; TDD</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 4 · Confidence · L10</p>
+  <h1 class="lesson-title">Unit Tests &amp; TDD</h1>
+  <p class="lesson-sub">A test is a tiny program that proves your code still works. It's the safety net that lets
+  you keep code clean — refactoring boldly instead of tiptoeing around.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~13 minutes</span><span class="sep">•</span>
+    <span>🕸 The net that makes clean code possible</span><span class="sep">•</span>
+    <span class="tag build">Confidence</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Every habit in this course — better names, smaller functions, tidier data — is a
+    <strong>change</strong> to code that already runs.<span class="cite"><a href="#r1">1</a></span> And you'll only
+    dare make that change if you can prove you didn't break anything. That proof is a <strong>unit test</strong>:
+    a small, automated check that a piece of code does what it should. Without tests, nobody touches the code and
+    it quietly rots. With them, you refactor without fear. Tests aren't a chore bolted on at the end — they're the
+    thing that <em>makes</em> clean code possible.</p>
+  </div>
+
+  <p>Below you'll write your first test, learn the loop that lets you write the test <em>first</em>, and see the
+  five marks of a good one. In the before/after pairs, the code does the same job either way — what changes is
+  whether a machine is standing guard over it.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>Why tests exist</h2>
+  <p>Picture code with no tests. It works today, but nobody remembers exactly why, and any edit might break
+  something three files away — silently, until a user finds it. So people stop editing. Bad names stay bad; messy
+  functions stay messy. The code ossifies. A test breaks that spell: it pins the behaviour down so you can change
+  everything <em>around</em> it and know instantly if you slipped.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Untested · nobody dares touch</div>
+      <pre><code><span class="c">// what is `p`? too risky to rename.</span>
+<span class="k">function</span> <span class="f">calc</span>(p) {
+  <span class="k">return</span> p.q * p.r;   <span class="c">// don't touch!</span>
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Tested · rename without fear</div>
+      <pre><code><span class="f">test</span>(<span class="s">"line total is qty × price"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">lineTotal</span>({ qty: <span class="n">2</span>, price: <span class="n">5</span> })).<span class="f">toBe</span>(<span class="n">10</span>);
+});
+
+<span class="k">function</span> <span class="f">lineTotal</span>(line) {
+  <span class="k">return</span> line.qty * line.price;
+}</code></pre>
+    </figure>
+  </div>
+  <p>Same maths, two worlds. On the left nobody dares rename <code>p</code> — a wrong guess ships to production in
+  silence. On the right the test locks the behaviour in place, so you can rename, split and simplify all day; the
+  moment you break it, it shouts. That is the whole game: <strong>tests are what make every refactor in this course
+  safe.</strong></p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Your first test</h2>
+  <p>Here's a tiny function that turns a page title into a URL slug — lowercase, with spaces swapped for hyphens.</p>
+  <pre><code><span class="k">function</span> <span class="f">slugify</span>(title) {
+  <span class="k">return</span> title.<span class="f">toLowerCase</span>().<span class="f">replaceAll</span>(<span class="s">" "</span>, <span class="s">"-"</span>);
+}</code></pre>
+  <p>How do you know it works? You could run it and eyeball the output — but that check vanishes the moment you
+  look away. A <strong>test</strong> writes the check down once and re-runs it forever.<span class="cite"><a href="#r2">2</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Eyeballing it</div>
+      <pre><code><span class="c">// run it and squint at the output</span>
+console.<span class="f">log</span>(<span class="f">slugify</span>(<span class="s">"Hello World"</span>));
+<span class="c">// "hello-world"? looks right… today.</span></code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">A real test</div>
+      <pre><code><span class="f">test</span>(<span class="s">"turns a title into a URL slug"</span>, () =&gt; {
+  <span class="k">const</span> title  = <span class="s">"Hello World"</span>;       <span class="c">// arrange</span>
+  <span class="k">const</span> result = <span class="f">slugify</span>(title);       <span class="c">// act</span>
+  <span class="f">expect</span>(result).<span class="f">toBe</span>(<span class="s">"hello-world"</span>);  <span class="c">// assert</span>
+});</code></pre>
+    </figure>
+  </div>
+  <p>Every good test has these same three beats, the <strong>arrange–act–assert</strong> shape:</p>
+  <ul>
+    <li><strong>Arrange</strong> — set up the input the code needs (<code>title</code>).</li>
+    <li><strong>Act</strong> — call the thing you're testing, once (<code>slugify(title)</code>).</li>
+    <li><strong>Assert</strong> — state the result you expect, and let the machine check it (<code>expect(result).toBe(...)</code>).</li>
+  </ul>
+  <p>The name in quotes is a sentence: read it and you know what the test guarantees before you read a line of
+  code. That's <code>test(...)</code> and <code>expect(...).toBe(...)</code> from a runner like
+  <a href="https://jestjs.io/" target="_blank" rel="noopener">Jest</a> or
+  <a href="https://vitest.dev/" target="_blank" rel="noopener">Vitest</a> — the same API you'll use throughout.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>TDD: red → green → refactor</h2>
+  <p>So far we tested code that already existed. <strong>Test-Driven Development</strong> flips the order: you
+  write the failing test <em>first</em>, then the code to satisfy it. It sounds backwards, but it keeps you honest
+  — every line of production code exists to make a real test pass.<span class="cite"><a href="#r1">1</a></span></p>
+
+  <div class="callout note">
+    <div class="callout-label">▸ The three laws of TDD</div>
+    <ol>
+      <li>Write a <strong>failing test</strong> before you write any production code.</li>
+      <li>Write <strong>no more of the test</strong> than is enough to fail.</li>
+      <li>Write <strong>no more production code</strong> than is enough to make the failing test pass.</li>
+    </ol>
+  </div>
+
+  <p>That gives a tight loop — <strong>red → green → refactor</strong>. Guess what each step's code looks like,
+  then open it to check.</p>
+
+  <details class="panel">
+    <summary>🔴 Red — write a test for code that doesn't exist yet, and watch it fail.</summary>
+    <div class="panel-body">
+      <p>Start from the behaviour you want. There's no <code>capitalize</code> function yet, so the test can't
+      pass — and that's the point. A red test proves the test itself runs and is actually checking something.</p>
+      <pre><code><span class="f">test</span>(<span class="s">"capitalizes the first letter"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">capitalize</span>(<span class="s">"hello"</span>)).<span class="f">toBe</span>(<span class="s">"Hello"</span>);
+});
+<span class="c">// ReferenceError: capitalize is not defined  ✗</span></code></pre>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>🟢 Green — write the <em>least</em> code that makes the test pass.</summary>
+    <div class="panel-body">
+      <p>Not the cleverest version, not the most general — just enough to go green. Resist the urge to add
+      anything the test doesn't yet demand.</p>
+      <pre><code><span class="k">function</span> <span class="f">capitalize</span>(word) {
+  <span class="k">return</span> word[<span class="n">0</span>].<span class="f">toUpperCase</span>() + word.<span class="f">slice</span>(<span class="n">1</span>);
+}
+<span class="c">// ✓ 1 passing</span></code></pre>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>🔵 Refactor — clean it up while the test holds you safe.</summary>
+    <div class="panel-body">
+      <p>Now, and only now, improve the code — add a guard, rename, simplify. Re-run the test after each change:
+      as long as it stays green, you know you haven't changed the behaviour.</p>
+      <pre><code><span class="k">function</span> <span class="f">capitalize</span>(word) {
+  <span class="k">if</span> (!word) <span class="k">return</span> word;              <span class="c">// guard added</span>
+  <span class="k">return</span> word[<span class="n">0</span>].<span class="f">toUpperCase</span>() + word.<span class="f">slice</span>(<span class="n">1</span>);
+}
+<span class="c">// test still green ✓</span></code></pre>
+    </div>
+  </details>
+
+  <p>Then loop: the next behaviour you want becomes the next red test. Red proves you need the code, green makes
+  it work, refactor makes it clean — with the test standing guard the whole time.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>F.I.R.S.T — what a good test is</h2>
+  <p>Not every test earns its keep. A useful one meets five marks, remembered as
+  <strong>F.I.R.S.T</strong><span class="cite"><a href="#r1">1</a></span> — one line each:</p>
+  <ul>
+    <li><strong>Fast</strong> — it runs in milliseconds, so you run the whole suite all the time.</li>
+    <li><strong>Independent</strong> — no test relies on another; each sets itself up and stands alone.</li>
+    <li><strong>Repeatable</strong> — same result every run, on any machine, even with no network.</li>
+    <li><strong>Self-validating</strong> — it passes or fails on its own; you never squint at output to decide.</li>
+    <li><strong>Timely</strong> — you write it just before (or alongside) the code it checks, not months later.</li>
+  </ul>
+  <p>When a test drifts from these — it's slow, or flaky, or leans on another test — trust in the whole suite
+  starts to leak away. Keep them F.I.R.S.T and a green run means something.</p>
+
+  <!-- ===== SECTION 5 ===== -->
+  <h2><span class="num">5</span>One idea per test</h2>
+  <p>A test should verify a <em>single</em> concept — and its name should say which one.<span class="cite"><a href="#r1">1</a></span>
+  Cram six unrelated checks into one test called <code>"works"</code> and a red run tells you nothing: which of the
+  six broke? You're back to debugging by hand.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Six ideas, one vague test</div>
+      <pre><code><span class="f">test</span>(<span class="s">"works"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">slugify</span>(<span class="s">"Hi There"</span>)).<span class="f">toBe</span>(<span class="s">"hi-there"</span>);
+  <span class="f">expect</span>(<span class="f">total</span>([])).<span class="f">toBe</span>(<span class="n">0</span>);
+  <span class="f">expect</span>(<span class="f">capitalize</span>(<span class="s">"x"</span>)).<span class="f">toBe</span>(<span class="s">"X"</span>);
+  <span class="f">expect</span>(<span class="f">isEmail</span>(<span class="s">"a@b.co"</span>)).<span class="f">toBe</span>(<span class="k">true</span>);
+  <span class="f">expect</span>(<span class="f">add</span>(<span class="n">2</span>, <span class="n">2</span>)).<span class="f">toBe</span>(<span class="n">4</span>);
+  <span class="f">expect</span>(<span class="f">trim</span>(<span class="s">"  hi  "</span>)).<span class="f">toBe</span>(<span class="s">"hi"</span>);
+});</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One idea each, clearly named</div>
+      <pre><code><span class="f">test</span>(<span class="s">"slugify hyphenates spaces"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">slugify</span>(<span class="s">"Hi There"</span>)).<span class="f">toBe</span>(<span class="s">"hi-there"</span>);
+});
+
+<span class="f">test</span>(<span class="s">"total of an empty cart is 0"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">total</span>([])).<span class="f">toBe</span>(<span class="n">0</span>);
+});
+
+<span class="f">test</span>(<span class="s">"capitalize upcases the first letter"</span>, () =&gt; {
+  <span class="f">expect</span>(<span class="f">capitalize</span>(<span class="s">"x"</span>)).<span class="f">toBe</span>(<span class="s">"X"</span>);
+});</code></pre>
+    </figure>
+  </div>
+  <p>On the right, a red run names the exact idea that broke — the failing test's own sentence is the bug report.
+  Test code is real code: keep it as clean as production code, and one concept per test is the first rule of that.</p>
+
+  <!-- ===== INTERACTIVE: FAULT FINDER ===== -->
+  <h2><span class="num">6</span>What's wrong with this test?</h2>
+  <p>Catching a bad test is a skill of its own. Each of these has one classic flaw — click it to see why it hurts
+  and how to fix it.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Which rule does each test break?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="One test checks six unrelated things, so a red run never tells you <em>which</em> idea actually broke."
+          data-fix="Split it into small tests, each named for the single thing it verifies."><code>test("works")</code> asserting six things<span class="ff-tag">One idea</span></li>
+      <li class="ff-item"
+          data-cause="It leans on state a previous test left behind — reorder the file, or run it alone, and it fails for no real reason."
+          data-fix="Give each test its own setup so it passes by itself, in any order."><code>test B</code> passes only if <code>test A</code> ran first<span class="ff-tag">Independent</span></li>
+      <li class="ff-item"
+          data-cause="A live network and the real clock make it slow and flaky — it fails when you're offline or when the day rolls over."
+          data-fix="Stub the network and freeze the clock so the test stays Fast and Repeatable."><code>test</code> calls a live API and reads the clock<span class="ff-tag">Repeatable</span></li>
+      <li class="ff-item"
+          data-cause="With no assertion it passes even when the output is wrong, so it proves nothing at all."
+          data-fix="Add an <code>expect(...)</code> so the test decides pass or fail on its own."><code>test</code> runs the code but never calls <code>expect</code><span class="ff-tag">Self-validating</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">7</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the loop." data-explain-wrong="Re-read section 3 — red, then green, then refactor.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">The TDD loop runs in which order?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Red first (a failing test), then green (least code to pass), then refactor under its guard. That's the loop.">Write a failing test, make it pass, then refactor</button>
+      <button class="opt" data-feedback="That writes production code with nothing driving it — the test can no longer fail for you first.">Write all of the code, then add a test, then run</button>
+      <button class="opt" data-feedback="You can't refactor safely before a test exists to catch a mistake — the guard has to come first.">Refactor the code, then write a test, then pass</button>
+      <button class="opt" data-feedback="A test that starts green never proves it can catch a break — it must fail before you make it pass.">Write a passing test, then break it, then fix it</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See F.I.R.S.T in section 4.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">In <strong>F.I.R.S.T</strong>, what does the <code>I</code> stand for?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Independent: no test relies on another, so each passes alone and in any order. That's the I.">Independent — no test depends on another one</button>
+      <button class="opt" data-feedback="Speed is the F (Fast), not the I — and a new thread per test would make the suite slower, not cleaner.">Isolated — every test runs on its own thread</button>
+      <button class="opt" data-feedback="Finishing quickly is Fast, the F. The I is about tests not leaning on one another.">Immediate — each test returns in one moment</button>
+      <button class="opt" data-feedback="Sharing one setup is the opposite of the I — it couples tests so one can break the next.">Integrated — tests share a single common setup</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 5.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">How many ideas should a single unit test verify?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="One idea, named for it — so a red run points straight at the concept that broke. That's the rule.">Exactly one, and its name says which idea it is</button>
+      <button class="opt" data-feedback="Packing many in shrinks the file but hides which check failed — you lose the whole point of testing.">As many as fit, to keep the test files shorter</button>
+      <button class="opt" data-feedback="There's no quota of checks; cover edge cases as separate, well-named tests, not by piling them in.">At least three, so the edge cases are covered</button>
+      <button class="opt" data-feedback="A test with no assertion is Self-validating in name only — it passes even when the result is wrong.">None at all — assertions live in the code instead</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Write the tests</h3>
+    <p>Here's a small, pure function that sums the prices of a cart. Write <strong>two</strong> small,
+    well-named tests for it in arrange–act–assert shape — one for a normal cart, one for the empty case.</p>
+    <pre><code><span class="k">function</span> <span class="f">total</span>(items) {
+  <span class="k">return</span> items.<span class="f">reduce</span>((s, i) =&gt; s + i.price, <span class="n">0</span>);
+}</code></pre>
+    <p>Or, for extra credit, go <strong>TDD-style</strong>: for a function that doesn't exist yet — say
+    <code>applyDiscount(price, percent)</code> — write the <em>failing</em> test first, before any implementation.</p>
+    <p class="go">→ Paste your tests back to me and I'll tell you whether each name states one clear idea and whether
+    the assertions really pin the behaviour down. Then we'll write the code to make them go green.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Tests are the safety net</strong> — they're what let you refactor and keep code clean without fear.</li>
+      <li><strong>Arrange–act–assert</strong> — set up the input, call the code once, assert the expected result.</li>
+      <li><strong>Red → green → refactor</strong> — write the failing test first, pass it simply, then clean up under its guard.</li>
+      <li><strong>Good tests are F.I.R.S.T</strong> — Fast, Independent, Repeatable, Self-validating, Timely.</li>
+      <li><strong>One idea per test</strong> — named for the thing it checks, and kept as clean as production code.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 9, "Unit Tests"</a></div>
+      <div class="desc">Where the three laws of TDD, F.I.R.S.T, and "one concept per test" come from — and the argument
+      that dirty tests are worse than no tests. Free JS companion with runnable examples:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#testing" target="_blank" rel="noopener">clean-code-javascript → Testing</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure what to assert, or whether your test really checks one
+    idea? Paste it in chat and we'll take it apart together. Writing your first tests feels awkward — that's normal,
+    and it fades fast. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#unit-test">unit test</a>,
+    <a href="../reference/glossary.html#tdd">TDD</a>,
+    <a href="../reference/glossary.html#first">F.I.R.S.T</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 9 —
+    "Unit Tests". Source of the three laws of TDD, the F.I.R.S.T marks, and one-concept-per-test.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript — Testing</i>. The JavaScript companion, with Jest/Vitest-style
+    examples of the rules above.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#testing" target="_blank" rel="noopener">github.com/ryanmcdermott/clean-code-javascript</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0009-typescript-intent.html">
+      <div class="dir">← Prev · L9</div>
+      <div class="ttl">TypeScript · Intent Made Explicit</div>
+    </a>
+    <a class="next" href="0011-classes.html">
+      <div class="dir">Next · L11</div>
+      <div class="ttl">Classes →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L10 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

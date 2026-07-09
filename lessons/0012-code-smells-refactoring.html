@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L12 · Code Smells &amp; Refactoring</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 5 · Putting It Together · L12</p>
+  <h1 class="lesson-title">Code Smells &amp; Refactoring</h1>
+  <p class="lesson-sub">You've learned the habits one at a time. Here's the payoff: spotting where code has gone
+  stale, and cleaning it up without breaking a single thing.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~13 minutes</span><span class="sep">•</span>
+    <span>🧠 Seeing rot, and removing it safely</span><span class="sep">•</span>
+    <span class="tag indigo">Refactoring</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Every lesson so far taught one habit — good names, small functions, honest errors, tests you trust. This
+    lesson is where they <strong>come together</strong>. Real code is never clean once and for all; it drifts as
+    features pile on.<span class="cite"><a href="#r1">1</a></span> The skill that separates a craftsperson from a
+    typist is <em>seeing</em> the drift — reading a working program and sensing where it has gone bad — and then
+    fixing it in steps so small nothing ever breaks. That's this lesson: name the rot, then remove it safely.</p>
+  </div>
+
+  <p>Everything below is about code that already <em>works</em>. It compiles, it ships, the tests pass. And yet
+  something is off — a reader would wince. We'll learn to name that feeling, meet the usual culprits, and practise
+  the safe, small moves that clean them up. This is the capstone habit; the rest of the course feeds into it.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>What a smell is</h2>
+  <p>A <strong><a href="../reference/glossary.html#code-smell">code smell</a></strong> is a surface symptom that
+  hints at deeper trouble. It is <em>not</em> a bug — the code may run perfectly.<span class="cite"><a href="#r2">2</a></span>
+  It's a reliable <em>sign</em> that the design has started to rot and a refactor is due, the way a smell in a
+  kitchen tells you to look in the fridge before anything has actually gone wrong on the plate.</p>
+  <figure class="codefig">
+    <div class="difflabel">Runs fine · still smells</div>
+    <pre><code><span class="c">// ships, passes every test — and yet:</span>
+<span class="k">function</span> <span class="f">priceWithTax</span>(p) { <span class="k">return</span> p + p * <span class="n">0.2</span>; }
+<span class="k">function</span> <span class="f">priceWithVat</span>(p) { <span class="k">return</span> p + p * <span class="n">0.2</span>; }</code></pre>
+  </figure>
+  <p>Nothing here is broken. But the two functions are identical, and <code>0.2</code> is an unexplained number
+  in both. Leave enough of these unattended and you accrue <strong><a href="../reference/glossary.html#technical-debt">technical
+  debt</a></strong> — the accumulated cost of shortcuts and drift, paid back later as every change grows slower and
+  riskier. A smell is early warning; addressing it is how you keep the interest from compounding.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>The usual suspects</h2>
+  <p>Most smells fall into a small, recognisable set.<span class="cite"><a href="#r3">3</a></span> Learn the names
+  and you'll start seeing them everywhere. Here are three in before/after form, then a few more to know on sight.</p>
+
+  <p><strong>Duplication</strong> — the same logic copied into two places. Change one and you must remember the
+  other; forget, and they quietly diverge. It violates <a href="../reference/glossary.html#dry">DRY</a> (Don't
+  Repeat Yourself).</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Same logic, twice</div>
+      <pre><code><span class="k">function</span> <span class="f">areaA</span>(r) { <span class="k">return</span> <span class="n">3.14</span> * r * r; }
+<span class="k">function</span> <span class="f">areaB</span>(r) { <span class="k">return</span> <span class="n">3.14</span> * r * r; }</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One source of truth</div>
+      <pre><code><span class="k">function</span> <span class="f">circleArea</span>(r) { <span class="k">return</span> Math.PI * r * r; }
+<span class="c">// call circleArea everywhere</span></code></pre>
+    </figure>
+  </div>
+
+  <p><strong>Magic Numbers</strong> — a bare literal dropped into code with no name to explain it (see
+  <a href="0001-meaningful-names.html">L1</a>). Name it and it explains itself, and you can find every use.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Unexplained literal</div>
+      <pre><code><span class="k">if</span> (user.daysIdle &gt; <span class="n">30</span>) {
+  <span class="f">deactivate</span>(user);
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Named intent</div>
+      <pre><code><span class="k">const</span> MAX_IDLE_DAYS = <span class="n">30</span>;
+<span class="k">if</span> (user.daysIdle &gt; MAX_IDLE_DAYS) {
+  <span class="f">deactivate</span>(user);
+}</code></pre>
+    </figure>
+  </div>
+
+  <p><strong>Feature Envy</strong> — a function more interested in another object's data than its own, reaching
+  deep through objects it doesn't own. The fix: move the logic onto the object that holds the data.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Reaching into another object</div>
+      <pre><code><span class="k">class</span> <span class="f">Shipping</span> {
+  <span class="f">label</span>(order) {
+    <span class="k">return</span> order.customer.address.zip;
+  }
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Data answers for itself</div>
+      <pre><code><span class="k">class</span> <span class="f">Order</span> {
+  <span class="f">zip</span>() {
+    <span class="k">return</span> <span class="k">this</span>.customer.address.zip;
+  }
+}</code></pre>
+    </figure>
+  </div>
+
+  <p>A few more worth knowing by name — each has appeared already in the course:</p>
+  <ul>
+    <li><strong>Long Function</strong> — it does too much; <code>a 60-line function</code> hides its story. Extract
+    steps (see <a href="0004-functions-do-one-thing.html">L4</a>).</li>
+    <li><strong>Large Class</strong> — too many responsibilities in one place; split by job (see
+    <a href="0011-classes.html">L11</a>).</li>
+    <li><strong>Long Parameter List</strong> — <code>send(a, b, c, d, e)</code> asks the caller to juggle five
+    things; bundle them into one object (see <a href="0005-functions-arguments-side-effects.html">L5</a>).</li>
+    <li><strong>Dead Code</strong> — a commented-out block or an unused function, kept "just in case". Delete it;
+    <em>git remembers</em>.</li>
+  </ul>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>Refactor in safe small steps</h2>
+  <p>To <strong><a href="../reference/glossary.html#refactor">refactor</a></strong> is to change the code's
+  <em>structure</em> without changing its <em>behaviour</em>.<span class="cite"><a href="#r3">3</a></span> Same
+  inputs, same outputs — only cleaner inside. The discipline is that you do it in <em>tiny</em> moves, running the
+  tests after each one, so the code is never broken for more than a few seconds. If a test goes red, you undo the
+  last little step, not a day's work. This is exactly why <a href="0010-unit-tests-tdd.html">L10</a>'s tests
+  matter: they're the safety net that makes bold cleanup feel routine.</p>
+  <p>The catalog of moves has grand names, but each is plain: <strong>Extract Function</strong> (pull a block into
+  its own named function), <strong>Rename</strong> (give a thing a clearer name), <strong>Extract Variable</strong>
+  (give a sub-expression a name), and <strong>Inline</strong> (fold a needless indirection back in). Here's one
+  smelly snippet — duplication, a magic number, and a long expression — cleaned by three of those moves in turn.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Duplication + magic 0.2</div>
+      <pre><code><span class="k">function</span> <span class="f">invoiceTotal</span>(order) {
+  <span class="k">const</span> total = order.qty * order.price
+    + order.qty * order.price * <span class="n">0.2</span>;
+  <span class="k">return</span> total;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Extract + name + extract</div>
+      <pre><code><span class="k">const</span> TAX_RATE = <span class="n">0.2</span>;
+<span class="k">function</span> <span class="f">taxOn</span>(amount) { <span class="k">return</span> amount * TAX_RATE; }
+<span class="k">function</span> <span class="f">invoiceTotal</span>(order) {
+  <span class="k">const</span> subtotal = order.qty * order.price;
+  <span class="k">return</span> subtotal + <span class="f">taxOn</span>(subtotal);
+}</code></pre>
+    </figure>
+  </div>
+  <p>Three moves, one at a time, tests green throughout: <em>Extract Variable</em> gave the repeated
+  <code>order.qty * order.price</code> a name (<code>subtotal</code>) and killed the duplication; a
+  <em>named constant</em> turned <code>0.2</code> into <code>TAX_RATE</code> (that's <a href="0001-meaningful-names.html">L1</a>);
+  <em>Extract Function</em> lifted the tax step into <code>taxOn</code> (that's <a href="0004-functions-do-one-thing.html">L4</a>).
+  Same answer, far clearer code.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>The Boy Scout Rule</h2>
+  <p>You don't need permission — or a free afternoon — to refactor. Follow the <strong>Boy Scout Rule</strong>:
+  leave every file a little cleaner than you found it.<span class="cite"><a href="#r1">1</a></span> Rename one
+  confusing variable, extract one tangled block, delete one dead comment while you're passing through. Small,
+  continuous improvement compounds; it keeps a codebase healthy far more reliably than the big rewrite you keep
+  promising yourself and never quite start.</p>
+
+  <!-- ===== INTERACTIVE: FAULT-FINDER ===== -->
+  <h2><span class="num">5</span>Name that smell</h2>
+  <p>Here's the real skill: catching a smell in the wild and knowing the move that removes it. Click each one to
+  see which smell it is and how to clean it.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Name the smell — then the refactoring move that fixes it.</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="This is <strong>Duplication</strong> — the same knowledge lives in three places, so every change is three edits and one chance to miss one. It violates DRY."
+          data-fix="<strong>Extract Function</strong>: lift the shared lines into one well-named helper and call it from all three."><code>The same 4 lines in three functions</code><span class="ff-tag">Duplication</span></li>
+      <li class="ff-item"
+          data-cause="This is a <strong>Magic Number</strong> — a bare <code>30</code> makes the reader guess its meaning, and you can't search the code for it."
+          data-fix="Name a constant: <code>const MAX_TRIAL_DAYS = 30;</code> then write <code>if (d &gt; MAX_TRIAL_DAYS)</code>."><code>if (d &gt; 30)</code><span class="ff-tag">Magic Number</span></li>
+      <li class="ff-item"
+          data-cause="This is a <strong>Long Function</strong> — it stacks many steps together, so no single line tells the story and you must read all 60 to follow any of it."
+          data-fix="<strong>Extract Function</strong> on each step until the body reads as a short summary of the steps (Lesson 4)."><code>A single 60-line function</code><span class="ff-tag">Long Function</span></li>
+      <li class="ff-item"
+          data-cause="This is <strong>Feature Envy</strong> — <code>Shipping</code> is more interested in the order's data than its own, reaching deep through objects it doesn't own."
+          data-fix="<strong>Move Function</strong>: put the logic on the object that owns the data — let <code>Order</code> answer for its own zip."><code>order.customer.address.zip in Shipping</code><span class="ff-tag">Feature Envy</span></li>
+      <li class="ff-item"
+          data-cause="This is <strong>Dead Code</strong> — commented-out lines rot and mislead, and no one dares delete them because no one recalls why they're there."
+          data-fix="Delete it. <strong>Git remembers</strong> — you can always recover it from history if you ever truly need it."><code>A big commented-out block left in</code><span class="ff-tag">Dead Code</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read section 1 above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">A code smell is best described as…?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Exactly. It's working code whose shape warns of deeper trouble — a sign to refactor, not a crash.">A surface symptom that hints at a deeper structural problem</button>
+      <button class="opt" data-feedback="That's a compile error — it stops the program cold. A smell, by contrast, runs perfectly fine.">A compiler error that stops the program from running at all</button>
+      <button class="opt" data-feedback="That's a bug. A smell isn't about wrong output; the code can be entirely correct and still smell.">A crash that shows up only under one rare edge condition</button>
+      <button class="opt" data-feedback="Smells are more than taste — they name real, recurring problems that make code harder to change.">A style choice that two developers happen to disagree about</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See the Duplication example in section 2.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">The same logic pasted in three places is which smell?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Yes. Duplication breaks DRY — one change now means three edits, and one chance to miss one.">Duplication — it breaks DRY; one change now means three edits</button>
+      <button class="opt" data-feedback="Dead code is unused code left lying around — a different problem from logic that's copied and live.">Dead code — it lingers unused long after it stopped mattering</button>
+      <button class="opt" data-feedback="Feature envy is a function reaching into another object's data, not the same logic repeated.">Feature envy — it reaches into another object for that data</button>
+      <button class="opt" data-feedback="A long parameter list is about too many inputs, not about the same code appearing more than once.">Long parameter list — it passes far too many separate inputs</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Correct." data-explain-wrong="See section 3 on safe small steps.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">The safe way to refactor is…?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="That's it. Tiny structure-only moves, tests green after each, so the code is never broken for long.">In tiny steps, keeping the tests green after each small move</button>
+      <button class="opt" data-feedback="A big-bang rewrite is where refactors go to die — long red periods and no safety net to catch you.">In one big rewrite, once you fully understand the whole thing</button>
+      <button class="opt" data-feedback="The tests are the safety net that makes refactoring safe. Deleting them removes the very thing you need.">By deleting the tests first so they stop blocking the changes</button>
+      <button class="opt" data-feedback="Refactoring changes structure only. Mixing in behaviour changes means a red test can't tell you which broke.">By changing behaviour and structure together in a single pass</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Name the smells, then clean them</h3>
+    <p>This function works, but it's full of the smells you just met: a piece of logic is <em>duplicated</em>, there
+    are <em>magic numbers</em>, and it does <em>several things</em> at once. First name each smell out loud, then
+    refactor in small steps — extract functions, name the constants, remove the duplication — keeping the return
+    value identical at every step.</p>
+    <pre><code><span class="k">function</span> <span class="f">checkout</span>(cart) {
+  <span class="k">let</span> total = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; cart.length; i++) {
+    total += cart[i].price * cart[i].qty;
+  }
+  <span class="k">const</span> withTax = total + total * <span class="n">0.2</span>;
+  <span class="k">let</span> msg = <span class="s">"Total: $"</span> + withTax.<span class="f">toFixed</span>(<span class="n">2</span>);
+  <span class="k">if</span> (withTax &gt; <span class="n">100</span>) msg += <span class="s">" — free shipping!"</span>;
+  <span class="f">console</span>.<span class="f">log</span>(msg);
+  <span class="f">saveOrder</span>(cart, total + total * <span class="n">0.2</span>);
+  <span class="k">return</span> withTax;
+}</code></pre>
+    <p class="go">→ Paste your refactor back to me, ideally with the names of the smells you found. Aim for small
+    helpers (<code>sumLineItems</code>, <code>withTax</code>) plus named constants (<code>TAX_RATE</code>,
+    <code>FREE_SHIP_THRESHOLD</code>) — and I'll walk each move with you.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>A smell is a symptom, not a bug</strong> — working code whose shape signals a refactor is due.</li>
+      <li><strong>Know the usual suspects</strong> — duplication, long function, large class, long parameter list,
+      magic numbers, dead code, feature envy.</li>
+      <li><strong>Refactor in tiny steps</strong> — change structure not behaviour, with the tests green after each move.</li>
+      <li><strong>Follow the Boy Scout Rule</strong> — leave every file a little cleaner than you found it.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 17, "Smells and Heuristics"</a></div>
+      <div class="desc">Martin's own catalogue of smells and the heuristics that clean them — the checklist this
+      lesson distils. Pair it with Fowler's smell catalogue, free online:
+      <a href="https://refactoring.guru/refactoring/smells" target="_blank" rel="noopener">refactoring.guru → Code Smells</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure whether something is a smell or just your taste? Paste it in
+    chat and we'll name it together. Stuck on which small step to take first? That's the best kind of question to ask.
+    Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#code-smell">code smell</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>,
+    <a href="../reference/glossary.html#dry">DRY</a>,
+    <a href="../reference/glossary.html#technical-debt">technical debt</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 17 —
+    "Smells and Heuristics". The chapter this lesson is built on; also the source of the Boy Scout Rule.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">Fowler, M. (2018). <i>Refactoring: Improving the Design of Existing Code</i>, 2nd ed. — on smells as
+    symptoms and refactoring as behaviour-preserving change.
+    <a href="https://martinfowler.com/books/refactoring.html" target="_blank" rel="noopener">martinfowler.com</a>.</li>
+    <li id="r3"><i>Refactoring.Guru</i> — "Code Smells" catalogue and the refactoring moves (Extract Function, Move
+    Function, and more) used above. A free, illustrated companion to Fowler.
+    <a href="https://refactoring.guru/refactoring/smells" target="_blank" rel="noopener">refactoring.guru</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0011-classes.html">
+      <div class="dir">← Prev · L11</div>
+      <div class="ttl">Classes</div>
+    </a>
+    <a class="next" href="0013-simple-design.html">
+      <div class="dir">Next · L13</div>
+      <div class="ttl">Simple Design · Capstone →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L12 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

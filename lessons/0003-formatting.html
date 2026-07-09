@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L3 · Formatting</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 1 · Code Is for Humans · L3</p>
+  <h1 class="lesson-title">Formatting</h1>
+  <p class="lesson-sub">Code layout is a reading experience. A handful of whitespace habits make any file
+  scannable at a glance — before it ever runs.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~9 minutes</span><span class="sep">•</span>
+    <span>🧠 Quick but it sticks</span><span class="sep">•</span>
+    <span class="tag indigo">Foundations</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Formatting has <strong>nothing to do with whether the code works</strong> — and everything to do with
+    whether a human can read it.<span class="cite"><a href="#r1">1</a></span> A file is a page; you are the
+    typesetter. Blank lines are paragraph breaks, order is the story, and consistency is the house style. Get
+    the layout right and the reader's eye glides from top to bottom without effort. Best of all, most of it can
+    be handed to a tool, so you never argue about it again.</p>
+  </div>
+
+  <p>Below are four habits that do most of the work. In each pair, the two snippets are the <em>exact same
+  code</em> — only the whitespace and order change. Read the left, then the right, and feel your eyes relax.</p>
+
+  <!-- ===== RULE 1 ===== -->
+  <h2><span class="num">1</span>Blank lines separate thoughts</h2>
+  <p>Vertical whitespace groups related lines and puts a gap between steps — exactly like paragraphs in prose.
+  A wall of code with no gaps forces the reader to work out where one idea ends and the next begins.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">One dense wall</div>
+      <pre><code><span class="k">function</span> <span class="f">checkout</span>(cart) {
+  <span class="k">if</span> (!cart.items.length) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"Empty cart"</span>);
+  <span class="k">if</span> (!cart.user) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"No user"</span>);
+  <span class="k">const</span> subtotal = cart.items.<span class="f">reduce</span>((sum, i) =&gt; sum + i.price, <span class="n">0</span>);
+  <span class="k">const</span> tax = subtotal * <span class="n">0.2</span>;
+  <span class="k">const</span> total = subtotal + tax;
+  <span class="k">const</span> receipt = { subtotal, tax, total };
+  <span class="f">save</span>(receipt);
+  <span class="k">return</span> receipt;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Three clear steps</div>
+      <pre><code><span class="k">function</span> <span class="f">checkout</span>(cart) {
+  <span class="k">if</span> (!cart.items.length) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"Empty cart"</span>);
+  <span class="k">if</span> (!cart.user) <span class="k">throw new</span> <span class="f">Error</span>(<span class="s">"No user"</span>);
+
+  <span class="k">const</span> subtotal = cart.items.<span class="f">reduce</span>((sum, i) =&gt; sum + i.price, <span class="n">0</span>);
+  <span class="k">const</span> tax = subtotal * <span class="n">0.2</span>;
+  <span class="k">const</span> total = subtotal + tax;
+
+  <span class="k">const</span> receipt = { subtotal, tax, total };
+  <span class="f">save</span>(receipt);
+  <span class="k">return</span> receipt;
+}</code></pre>
+    </figure>
+  </div>
+  <p>Two blank lines turned one blur into three obvious moves: <em>validate</em>, <em>compute</em>,
+  <em>finish</em>. You can now skim the shape of the function without reading a single expression.</p>
+
+  <!-- ===== RULE 2 ===== -->
+  <h2><span class="num">2</span>Read it like a newspaper</h2>
+  <p>A good news story opens with the headline, then the lead, then the fine detail lower and lower down. A
+  file should read the same way<span class="cite"><a href="#r1">1</a></span>: the most important, highest-level
+  thing at the <em>top</em>, and the small helpers it leans on further below. The reader gets the gist first
+  and only descends for detail if they want it.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Headline buried</div>
+      <pre><code><span class="k">function</span> <span class="f">formatName</span>(user) {
+  <span class="k">return</span> user.first + <span class="s">" "</span> + user.last;
+}
+
+<span class="k">function</span> <span class="f">greet</span>(user) {
+  <span class="k">return</span> <span class="s">"Hi, "</span> + <span class="f">formatName</span>(user);
+}
+
+<span class="c">// the entry point — last thing you find</span>
+<span class="k">export function</span> <span class="f">welcome</span>(user) {
+  <span class="k">return</span> <span class="f">greet</span>(user);
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Headline first</div>
+      <pre><code><span class="c">// the entry point — first thing you meet</span>
+<span class="k">export function</span> <span class="f">welcome</span>(user) {
+  <span class="k">return</span> <span class="f">greet</span>(user);
+}
+
+<span class="k">function</span> <span class="f">greet</span>(user) {
+  <span class="k">return</span> <span class="s">"Hi, "</span> + <span class="f">formatName</span>(user);
+}
+
+<span class="k">function</span> <span class="f">formatName</span>(user) {
+  <span class="k">return</span> user.first + <span class="s">" "</span> + user.last;
+}</code></pre>
+    </figure>
+  </div>
+  <p>Same three functions, reordered. On the right you learn what the file <em>does</em> in the first three
+  lines; the details wait patiently underneath.</p>
+
+  <!-- ===== RULE 3 ===== -->
+  <h2><span class="num">3</span>Keep related functions close</h2>
+  <p>Following on from the newspaper idea: a function that calls another should sit <em>just above</em> the one
+  it calls.<span class="cite"><a href="#r1">1</a></span> Then the reader falls naturally downward — meet the
+  caller, then immediately meet its helper. Scattering them, or putting the helper first, makes the eye
+  bounce around hunting for definitions.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Helper stranded above</div>
+      <pre><code><span class="k">function</span> <span class="f">tax</span>(price) {
+  <span class="k">return</span> price * <span class="n">0.2</span>;
+}
+
+<span class="c">// ...unrelated code sits in between...</span>
+
+<span class="k">function</span> <span class="f">priceWithTax</span>(price) {
+  <span class="k">return</span> price + <span class="f">tax</span>(price);
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Caller above callee</div>
+      <pre><code><span class="k">function</span> <span class="f">priceWithTax</span>(price) {
+  <span class="k">return</span> price + <span class="f">tax</span>(price);
+}
+
+<span class="k">function</span> <span class="f">tax</span>(price) {
+  <span class="k">return</span> price * <span class="n">0.2</span>;
+}</code></pre>
+    </figure>
+  </div>
+  <p>On the right, the moment you read <code>tax(price)</code> the definition is the very next thing on the
+  page. No scrolling, no searching.</p>
+
+  <!-- ===== RULE 4 ===== -->
+  <h2><span class="num">4</span>Be consistent, then automate it</h2>
+  <p>Erratic indentation and stray spaces make code hard to scan even when nothing is wrong. Pick one style —
+  say two-space indentation — and apply it everywhere. And resist the urge to hand-align things into pretty
+  columns: it looks tidy until one rename knocks every row out of line.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Erratic spacing</div>
+      <pre><code><span class="k">function</span> <span class="f">total</span>(items){
+    <span class="k">let</span> sum=<span class="n">0</span>
+  <span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> items) {
+        sum += item.price
+   }
+  <span class="k">return</span> sum
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Uniform 2-space indent</div>
+      <pre><code><span class="k">function</span> <span class="f">total</span>(items) {
+  <span class="k">let</span> sum = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> items) {
+    sum += item.price;
+  }
+  <span class="k">return</span> sum;
+}</code></pre>
+    </figure>
+  </div>
+  <p>The real key point: don't police this by hand. Adopt a formatter like
+  <a href="https://prettier.io/" target="_blank" rel="noopener">Prettier</a><span class="cite"><a href="#r2">2</a></span>
+  and let it rewrite every file to one agreed style on save. The team stops debating spacing forever, and every
+  diff shows only <em>real</em> changes instead of whitespace noise.</p>
+
+  <!-- ===== INTERACTIVE: TRY THEN REVEAL ===== -->
+  <h2><span class="num">5</span>Spot the fix</h2>
+  <p>Each summary describes a messy file. Guess the tidy-up in your head first, then open it to check.</p>
+
+  <details class="panel">
+    <summary>A function crams validation, math and the return into one solid block of lines.</summary>
+    <div class="panel-body">
+      <p>Drop a blank line between each <em>thought</em>. The gaps do the same job as paragraph breaks — they
+      let the eye group the steps without reading them.</p>
+      <pre><code><span class="f">validate</span>(order);
+
+<span class="k">const</span> total = <span class="f">price</span>(order);
+
+<span class="f">save</span>(total);
+<span class="k">return</span> total;</code></pre>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>You open a file and the main <code>run()</code> function is the very last thing in it.</summary>
+    <div class="panel-body">
+      <p>Move it to the top. A reader should meet the headline first and the supporting detail below — the
+      newspaper order. The helpers <code>run()</code> depends on then sit underneath it, each caller above its
+      callee.</p>
+      <pre><code><span class="k">export function</span> <span class="f">run</span>() { <span class="c">/* top: the story */</span> }
+
+<span class="k">function</span> <span class="f">stepOne</span>() { <span class="c">/* detail below */</span> }
+<span class="k">function</span> <span class="f">stepTwo</span>() { <span class="c">/* ...and lower */</span> }</code></pre>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Three teammates indent differently, and one aligns every <code>=</code> sign by hand.</summary>
+    <div class="panel-body">
+      <p>Stop arguing and stop hand-aligning. Add Prettier and let it reformat the whole project to one style.
+      One command settles it for good:</p>
+      <pre><code><span class="c"># rewrite every file to the agreed style</span>
+npx prettier --write .</code></pre>
+    </div>
+  </details>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the four habits above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">What do blank lines inside a function actually do?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Vertical whitespace groups related lines and breaks between steps, exactly like paragraphs. This is habit 1.">Separate distinct thoughts, like paragraphs</button>
+      <button class="opt" data-feedback="Whitespace between statements has no runtime effect at all — it is purely for the reader.">Force the runtime to pause between the steps</button>
+      <button class="opt" data-feedback="They carry meaning for the reader; a formatter keeps them, it does not strip them out.">Are dead space a formatter should delete now</button>
+      <button class="opt" data-feedback="The opposite — gaps go between unrelated steps, keeping related lines packed together.">Bundle unrelated lines together to save room</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See habits 2 and 3.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">Where should a function that calls <code>helper()</code> sit relative to <code>helper</code>?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Caller above callee: read the caller, then fall straight into its definition. This is habit 3.">Directly above helper, so reading flows down</button>
+      <button class="opt" data-feedback="That inverts the newspaper order — the detail would come before the thing that uses it.">Directly below helper, so details come first</button>
+      <button class="opt" data-feedback="Related functions belong close together, not stranded apart, so the eye never has to hunt.">In a separate file, far away from the helper</button>
+      <button class="opt" data-feedback="Vertical position is exactly what this lesson is about — closeness guides the reader's eye.">Anywhere; the exact order never matters much</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See habit 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Two teammates disagree on spacing. The cleanest resolution is to:</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="A formatter rewrites every file to one style automatically, so the debate simply disappears. Habit 4.">Adopt a formatter like Prettier to decide it</button>
+      <button class="opt" data-feedback="Now the file's style depends on who touched it last — inconsistency returns with every edit.">Let whoever wrote the file pick the spaces</button>
+      <button class="opt" data-feedback="A comment is a plea, not enforcement; people still drift and the code still ends up mixed.">Add a comment asking folks to be consistent</button>
+      <button class="opt" data-feedback="Seniority does not make one spacing choice cleaner — automate it and no one has to choose.">Let the most senior teammate pick the style</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Reformat this by hand</h3>
+    <p>This function runs fine, but the layout fights the reader: no gaps between steps and the indentation is
+    all over the place. Rewrite it with blank lines between the distinct steps and a consistent two-space
+    indent.</p>
+    <pre><code><span class="k">function</span> <span class="f">report</span>(users){
+  <span class="k">const</span> active=users.<span class="f">filter</span>(u=&gt;u.active)
+    <span class="k">const</span> names=active.<span class="f">map</span>(u=&gt;u.name)
+ <span class="k">const</span> count=names.length
+      <span class="k">const</span> summary={ count, names }
+  console.<span class="f">log</span>(summary)
+  <span class="k">return</span> summary
+}</code></pre>
+    <p class="go">→ Paste your reformatted version back to me and I'll point out anything a formatter would
+    have caught. Then run it through Prettier and compare — see how close your eye already is.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Blank lines separate thoughts</strong> — a gap between steps reads like a paragraph break.</li>
+      <li><strong>Read it like a newspaper</strong> — highest-level code at the top, fine detail lower down.</li>
+      <li><strong>Callers above callees</strong> — put a function just above the helper it calls.</li>
+      <li><strong>Be consistent, then automate</strong> — pick a style and let a formatter like Prettier enforce it.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 5, "Formatting"</a></div>
+      <div class="desc">Where the newspaper metaphor and the vertical-distance rules come from. Then wire it into
+      your editor: <a href="https://prettier.io/" target="_blank" rel="noopener">Prettier</a> makes every habit
+      above automatic. Free JS companion:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#formatting" target="_blank" rel="noopener">clean-code-javascript → Formatting</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure where a blank line belongs, or whether your reordering
+    reads better? Paste your version in chat. Formatting is a feel you build by comparing — so let's compare.
+    Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#clean-code">clean code</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>.
+    Tool → <a href="https://prettier.io/" target="_blank" rel="noopener">Prettier</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 5 —
+    "Formatting". The chapter this lesson is built on, including the newspaper metaphor and vertical distance.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">Prettier — "An opinionated code formatter." The tool that ends spacing debates by reformatting
+    on save. <a href="https://prettier.io/" target="_blank" rel="noopener">prettier.io</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0002-values-variables-types.html">
+      <div class="dir">← Prev · L2</div>
+      <div class="ttl">Values, Variables &amp; Types</div>
+    </a>
+    <a class="next" href="0004-functions-do-one-thing.html">
+      <div class="dir">Next · L4</div>
+      <div class="ttl">Functions I · Do One Thing →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L3 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

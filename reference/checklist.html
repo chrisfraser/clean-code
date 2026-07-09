@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Clean Code Card</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; margin: 1.6rem 0; }
+  @media (max-width: 42rem) { .card-grid { grid-template-columns: 1fr; } }
+  .cc { background:#fff; border:1px solid var(--rule); border-top:4px solid var(--indigo); border-radius:var(--radius); padding:1rem 1.15rem 1.1rem; box-shadow:var(--shadow); break-inside:avoid; }
+  .cc h3 { margin:0 0 .5rem; color:var(--indigo-deep); display:flex; align-items:baseline; gap:.5rem; }
+  .cc h3 .lx { font-family:var(--mono); font-size:.72rem; color:var(--bright); }
+  .cc ul { margin:0; padding-left:1.1rem; }
+  .cc li { font-family:var(--sans); font-size:.86rem; color:var(--ink-soft); margin:.32rem 0; line-height:1.4; }
+  .cc li b { color:var(--indigo-deep); }
+  .cc code { font-size:.82em; }
+  .print-hint { font-family:var(--sans); font-size:.82rem; color:var(--ink-faint); }
+  @media print { .topbar,.lesson-nav,.pagefoot,.ask-teacher,.print-hint { display:none; } .cc { box-shadow:none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="checklist.html">The Card</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap-wide">
+  <p class="kicker">Reference · one-page checklist</p>
+  <h1 class="lesson-title">The Clean Code Card</h1>
+  <p class="lesson-sub">Every rule in the course on one page. Run it over your own code before you call it done.
+  <span class="print-hint">— Tip: <b>⌘P</b> to print or save as PDF and pin it by your screen.</span></p>
+
+  <div class="card-grid">
+
+    <div class="cc">
+      <h3><span class="lx">L1</span> Names</h3>
+      <ul>
+        <li><b>Reveal intent</b> — the name says what it is and why.</li>
+        <li>No <b>magic numbers</b> — lift literals into named constants.</li>
+        <li><b>One word per concept</b> — <code>getUser</code> everywhere, not fetch/load/get.</li>
+        <li><b>Don't repeat context</b> — <code>car.color</code>, not <code>car.carColor</code>.</li>
+        <li>Pronounceable &amp; searchable &gt; short.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L2</span> Values &amp; Variables</h3>
+      <ul>
+        <li>Prefer <code>const</code>; reach for <code>let</code> only when you must reassign.</li>
+        <li><b>Small scope</b> — declare a variable next to where it's used.</li>
+        <li>Don't mutate shared data; make a new value instead.</li>
+        <li>Avoid booleans that encode two states badly — name the state.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L3</span> Formatting</h3>
+      <ul>
+        <li>Blank lines separate <b>thoughts</b>; related lines stay together.</li>
+        <li>Small files; read top-to-bottom like a newspaper.</li>
+        <li>A caller sits just <b>above</b> the function it calls.</li>
+        <li>Be consistent — let a formatter (Prettier) end the debate.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L4</span> Functions I</h3>
+      <ul>
+        <li><b>Small.</b> Then smaller. Do <b>one thing</b>.</li>
+        <li>One <b>level of abstraction</b> per function.</li>
+        <li>The name is a verb phrase that says exactly what it does.</li>
+        <li>Extract till you drop — if you can name a block, extract it.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L5</span> Functions II</h3>
+      <ul>
+        <li><b>Few arguments</b> — 0–2 ideal; 3 needs a reason; bundle 4+ into an object.</li>
+        <li><b>No flag arguments</b> — split <code>f(true)</code> into two functions.</li>
+        <li>No hidden <b>side effects</b> — do what the name says, nothing more.</li>
+        <li><b>Command or query</b>, never both.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L6</span> Comments</h3>
+      <ul>
+        <li>Prefer a <b>better name</b> over a comment.</li>
+        <li>Good comments: <b>why</b>, warnings, TODOs, legal, public-API docs.</li>
+        <li>Bad comments: restating the code, commented-out code, changelogs.</li>
+        <li>A comment is a small failure to express yourself in code.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L7</span> Objects &amp; Data</h3>
+      <ul>
+        <li><b>Objects</b> hide data, expose behaviour; <b>data structures</b> do the reverse.</li>
+        <li>Don't half-and-half — pick one per type.</li>
+        <li><b>Law of Demeter</b>: don't chain <code>a.getB().getC()</code>.</li>
+        <li>Tell, don't ask.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L8</span> Error Handling</h3>
+      <ul>
+        <li><b>Throw exceptions</b>, don't return error codes.</li>
+        <li><b>Fail fast</b> and loudly — surface bad state early.</li>
+        <li>Never return <code>null</code>; never pass <code>null</code>.</li>
+        <li>Error handling is <b>one thing</b> — a <code>try</code> is a whole function.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L9</span> Types (TS)</h3>
+      <ul>
+        <li>Types are <b>documentation the machine checks</b>.</li>
+        <li>Name your shapes — <code>type User = {...}</code>.</li>
+        <li>Make illegal states <b>unrepresentable</b>.</li>
+        <li>Prefer precise types over <code>any</code>.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L10</span> Tests &amp; TDD</h3>
+      <ul>
+        <li><b>Red → green → refactor.</b> Test first.</li>
+        <li><b>F.I.R.S.T.</b> — Fast, Independent, Repeatable, Self-validating, Timely.</li>
+        <li>One idea per test; a clear name; arrange–act–assert.</li>
+        <li>Keep test code as clean as production code.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L11</span> Classes</h3>
+      <ul>
+        <li><b>Small</b> — measured in responsibilities, not lines.</li>
+        <li><b>Single Responsibility</b> — one reason to change.</li>
+        <li>High <b>cohesion</b> — the methods use the fields.</li>
+        <li>Depend on abstractions, not concretions.</li>
+      </ul>
+    </div>
+
+    <div class="cc">
+      <h3><span class="lx">L12–13</span> Refactor &amp; Design</h3>
+      <ul>
+        <li>Smell it: duplication, long function, big class, feature envy.</li>
+        <li>Refactor in <b>tiny steps</b>, tests green the whole way.</li>
+        <li><b>Simple design</b>: passes tests · no duplication · expresses intent · fewest parts.</li>
+        <li>Leave every file <b>cleaner than you found it</b>.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="callout key">
+    <div class="callout-label">★ The one rule under all the rules</div>
+    <p>Every item on this card serves a single goal: <strong>make the code easy for the next human to read and
+    change</strong>. When two rules seem to conflict, that goal is the tie-breaker.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../index.html"><div class="dir">← Course home</div><div class="ttl">All lessons</div></a>
+    <a class="next" href="glossary.html"><div class="dir">Reference</div><div class="ttl">Glossary →</div></a>
+  </nav>
+  <p class="pagefoot">The Clean Code Card · clean-code course · <a href="../index.html">home</a></p>
+</main>
+</body>
+</html>

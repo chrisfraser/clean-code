@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L7 · Objects &amp; Data Structures</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 3 · Data, Errors &amp; Types · L7</p>
+  <h1 class="lesson-title">Objects &amp; Data Structures</h1>
+  <p class="lesson-sub">There are two ways to bundle data together — and mixing them is where the mess begins.
+  The cleaner move is often to <em>ask an object to act</em> rather than reach in and act for it.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🧠 A shift in thinking</span><span class="sep">•</span>
+    <span class="tag indigo">Data, Errors &amp; Types</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>So far you've named things and shaped small functions. Now we zoom out to how you <strong>package data</strong>.
+    This one is more of a <em>mindset</em> than a syntax rule, so we'll lean on concrete pictures. The payoff: you'll
+    stop scattering the logic that belongs to some data all over your codebase, and start letting the thing that
+    <em>owns</em> the data do the work.<span class="cite"><a href="#r1">1</a></span> That single habit quietly removes
+    whole categories of bugs.</p>
+  </div>
+
+  <p>Every value you store is bundled in one of two shapes, and they are <em>opposites</em>. A
+  <strong>data structure</strong> lays its fields out in the open and has almost no behaviour. An
+  <strong>object</strong> does the reverse: it hides its fields and offers <em>behaviour</em> — methods you call to
+  get things done. Neither is better; the mistake is building something half-and-half. Let's look at each, then at
+  three habits that follow from the distinction.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>Two ways to bundle data</h2>
+  <p>A <strong>data structure</strong> is a bag of fields. It says <em>what it holds</em> and lets you read the
+  parts directly. A point is the classic example — two numbers, nothing hidden.</p>
+  <div class="codefig">
+    <div class="difflabel">Data structure — exposes its fields</div>
+    <pre><code><span class="k">const</span> point = { x: <span class="n">3</span>, y: <span class="n">4</span> };
+
+<span class="c">// the fields are right there — just read them</span>
+<span class="k">const</span> dist = Math.<span class="f">hypot</span>(point.x, point.y);</code></pre>
+  </div>
+
+  <p>An <strong>object</strong> flips that around. It keeps its data <em>private</em> and exposes <em>behaviour</em>.
+  You don't read a <code>Circle</code>'s radius and do the maths yourself — you <em>ask</em> it for its area and let
+  it worry about how.</p>
+  <div class="codefig">
+    <div class="difflabel">Object — hides data behind behaviour</div>
+    <pre><code><span class="k">class</span> <span class="f">Circle</span> {
+  #radius;
+  <span class="f">constructor</span>(r) { <span class="k">this</span>.#radius = r; }
+  <span class="f">area</span>() { <span class="k">return</span> Math.PI * <span class="k">this</span>.#radius ** <span class="n">2</span>; }
+}
+<span class="k">const</span> circle = <span class="k">new</span> <span class="f">Circle</span>(<span class="n">4</span>);
+circle.<span class="f">area</span>();   <span class="c">// ask it — the radius stays hidden</span></code></pre>
+  </div>
+
+  <p>The <code>#radius</code> field is <em>private</em>: the <code>#</code> means nothing outside the class can touch
+  it. So the key idea is to <strong>pick one shape per type</strong>. A thing that both exposes raw fields <em>and</em>
+  carries real behaviour is the worst of both worlds — callers can't tell whether to read it or ask it, and the two
+  styles fight.<span class="cite"><a href="#r1">1</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Half-and-half — the mess</div>
+      <pre><code><span class="k">class</span> <span class="f">Account</span> {
+  balance;              <span class="c">// exposed…</span>
+  <span class="f">applyInterest</span>() {     <span class="c">// …yet has behaviour</span>
+    <span class="k">this</span>.balance *= <span class="n">1.05</span>;
+  }
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Pick one — an object</div>
+      <pre><code><span class="k">class</span> <span class="f">Account</span> {
+  #balance;
+  <span class="f">applyInterest</span>() { <span class="k">this</span>.#balance *= <span class="n">1.05</span>; }
+  <span class="f">balance</span>() { <span class="k">return</span> <span class="k">this</span>.#balance; }
+}</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Ask the object; don't reach in</h2>
+  <p>Once something is an object, work <em>with</em> it, not <em>around</em> it. Reaching in to grab a field and
+  changing it yourself pulls the object's logic out into the caller — and now the rule about "you can't go below
+  zero" lives nowhere in particular. Instead, tell the object what you want and let it guard its own rules.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Reaching in</div>
+      <pre><code><span class="c">// you do the work yourself</span>
+bankAccount.balance = bankAccount.balance - <span class="n">100</span>;</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Asking</div>
+      <pre><code><span class="c">// tell it — the method guards the rules</span>
+bankAccount.<span class="f">withdraw</span>(<span class="n">100</span>);</code></pre>
+    </figure>
+  </div>
+  <p>The difference is where the rule lives. In the <code>withdraw</code> version there's exactly one place a
+  balance can drop — and it can refuse:</p>
+  <div class="codefig">
+    <div class="difflabel">The method owns the rule</div>
+    <pre><code><span class="k">class</span> <span class="f">BankAccount</span> {
+  #balance = <span class="n">0</span>;
+  <span class="f">withdraw</span>(amount) {
+    <span class="k">if</span> (amount &gt; <span class="k">this</span>.#balance) <span class="k">throw</span> <span class="k">new</span> <span class="f">Error</span>(<span class="s">"Insufficient funds"</span>);
+    <span class="k">this</span>.#balance -= amount;
+  }
+}</code></pre>
+  </div>
+  <p>This keeps behaviour <em>next to</em> the data it governs, which lowers <strong>coupling</strong> — the caller
+  no longer needs to know how a balance works, only that it can ask to withdraw.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>Law of Demeter — don't talk to strangers</h2>
+  <p>The <strong>Law of Demeter</strong> is a friendly rule of thumb: a method should only talk to its close
+  neighbours — itself, its own fields, its arguments — not go rummaging through a <em>train</em> of getters into
+  distant internals.<span class="cite"><a href="#r2">2</a></span> Each dot in a long chain is a new dependency, so
+  the line below is quietly coupled to <code>user</code>, <em>and</em> its address, <em>and</em> that address's zip
+  code. Change any link and it snaps.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">A train through strangers</div>
+      <pre><code><span class="c">// coupled to three levels of internals</span>
+<span class="k">const</span> zip = user.<span class="f">getAddress</span>().<span class="f">getZipCode</span>().<span class="f">toString</span>();</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Ask your neighbour</div>
+      <pre><code><span class="c">// user hands back exactly what's needed</span>
+<span class="k">const</span> zip = user.<span class="f">zipCode</span>();</code></pre>
+    </figure>
+  </div>
+  <p>Give <code>user</code> a <code>zipCode()</code> method that reaches into <em>its own</em> address, or pass the
+  zip code in as an argument. Either way, this line only ever talks to one thing.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>Tell, don't ask</h2>
+  <p>All three habits rhyme with one short principle: <strong>tell an object the outcome you want; let it decide
+  how.</strong> When you pull a flag out and branch on it from outside, the decision has leaked out of the object
+  that should own it. Move the decision back in.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Ask, then decide outside</div>
+      <pre><code><span class="c">// caller inspects state and acts on it</span>
+<span class="k">if</span> (alarm.status === <span class="s">"armed"</span>) {
+  alarm.status = <span class="s">"triggered"</span>;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Tell the outcome</div>
+      <pre><code><span class="c">// the alarm decides how internally</span>
+alarm.<span class="f">trip</span>();</code></pre>
+    </figure>
+  </div>
+  <p>Now the "you can only trip an armed alarm" rule lives inside <code>trip()</code>, where it can't be forgotten
+  the next time someone needs to fire an alarm.</p>
+
+  <!-- ===== INTERACTIVE: SMELL-FINDER ===== -->
+  <h2><span class="num">5</span>Object or data structure — and what's the smell?</h2>
+  <p>The skill is spotting which shape you're really dealing with, and where the logic has leaked. Click each one
+  to see why it hurts and the cleaner move.</p>
+  <div class="faultfinder">
+    <div class="ff-q">What's the smell in each of these?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="The total is computed outside the order, so the order can't guarantee its own number is correct — and every caller has to repeat the loop."
+          data-fix="Give it an <code>order.total()</code> method so the sum lives with the data. That's tell, don't ask."><code>order.items.forEach(...); order.total = sum</code><span class="ff-tag">Tell, don't ask</span></li>
+      <li class="ff-item"
+          data-cause="A train of getters ties this line to the internals of B, C and D — change any of them and it breaks. That's talking to strangers."
+          data-fix="Add a method on <code>a</code> that does the job, or pass in just what it needs. That's the Law of Demeter."><code>a.getB().getC().getD().save()</code><span class="ff-tag">Demeter</span></li>
+      <li class="ff-item"
+          data-cause="It exposes raw fields and has no behaviour — it's a data structure wearing a <code>class</code> costume, which just adds ceremony."
+          data-fix="Treat it as a data structure: a plain object is honest and simpler. Don't pretend it's an object."><code>class Point { x; y; }</code><span class="ff-tag">Data structure</span></li>
+      <li class="ff-item"
+          data-cause="Reaching in to set the balance skips every rule the account should enforce, like refusing an overdraft."
+          data-fix="Ask the object: <code>account.withdraw()</code> / <code>account.deposit()</code> guard their own invariants."><code>account.balance = 0;</code><span class="ff-tag">Ask, don't reach</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the section above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">An <strong>object</strong> (as opposed to a data structure) does what with its data?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Exactly — an object hides its fields and lets you call methods to act on them.">Hides it behind methods you call to act</button>
+      <button class="opt" data-feedback="That's a data structure — it lays its fields out in the open for callers to read.">Exposes every field so callers can read</button>
+      <button class="opt" data-feedback="Nothing here says anything about globals; that's a separate, and usually bad, idea.">Copies it into a global for quick access</button>
+      <button class="opt" data-feedback="Serialising is unrelated — the point is whether the data is hidden or exposed.">Serialises it to JSON on every request</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 3.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">The chain <code>a.getB().getC().doThing()</code> breaks which rule?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Yes — a method should only talk to its close neighbours, not chain through strangers.">The Law of Demeter — don't talk to strangers</button>
+      <button class="opt" data-feedback="DRY is about repetition; nothing is duplicated here, just chained too deep.">The DRY rule — the getters are repeated here</button>
+      <button class="opt" data-feedback="Command-query separation is about a method querying versus changing, not chaining.">Command-query separation between two methods</button>
+      <button class="opt" data-feedback="Single responsibility is about a unit doing one job, not about reaching too far.">Single responsibility of the calling function</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Spot on." data-explain-wrong="See section 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">You compute an order's total by reading its fields from the outside. What's cleaner?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Right — put the sum where the data lives, so nobody has to reach in. Tell, don't ask.">Give the order a total() method to own it</button>
+      <button class="opt" data-feedback="A cache hides the same leak and adds a staleness bug; the logic still lives outside.">Cache the total in a module-level variable</button>
+      <button class="opt" data-feedback="A helper still reaches into the order's fields — the behaviour belongs on the order.">Move the loop into a shared helper module</button>
+      <button class="opt" data-feedback="A comment explains the leak but doesn't fix it; the total should live on the order.">Add a comment explaining the calculation</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Move the logic onto the object</h3>
+    <p>This code reaches into a cart and sums the prices from the outside — classic ask-then-do. Turn the cart into
+    an object that owns a <code>total()</code> method, so the summing lives with the data. Then the calling code
+    should read just <code>cart.total()</code>.</p>
+    <pre><code><span class="k">const</span> cart = {
+  items: [
+    { name: <span class="s">"Pen"</span>, price: <span class="n">2</span> },
+    { name: <span class="s">"Notebook"</span>, price: <span class="n">6</span> },
+  ],
+};
+
+<span class="k">let</span> total = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">const</span> item <span class="k">of</span> cart.items) total += item.price;</code></pre>
+    <p class="go">→ Paste your version back to me and I'll give you feedback line by line. There's no single right
+    answer — a class or a plain object with a method both work; what matters is that the sum moves inside.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Two shapes, opposite by design</strong> — a data structure exposes its fields; an object hides
+      them behind behaviour. Pick one per type.</li>
+      <li><strong>Ask, don't reach</strong> — tell an object to do a job instead of pulling out its fields and
+      doing it yourself; this keeps rules next to the data and lowers coupling.</li>
+      <li><strong>Obey the Law of Demeter</strong> — talk to your neighbours, not to a train of strangers' getters.</li>
+      <li><strong>Tell, don't ask</strong> — say the outcome you want and let the object decide how.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 6, "Objects and Data Structures"</a></div>
+      <div class="desc">Where the object-versus-data-structure split and the Law of Demeter come from. Free JS companion
+      with more snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#objects-and-data-structures" target="_blank" rel="noopener">clean-code-javascript → Objects and Data Structures</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> This lesson is more abstract than the others, so if the object /
+    data-structure line still feels blurry, paste a snippet of your own and ask "which is this, and should it be?"
+    Working through your own code is the fastest way to make it click. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#object">object</a>,
+    <a href="../reference/glossary.html#data-structure">data structure</a>,
+    <a href="../reference/glossary.html#law-of-demeter">Law of Demeter</a>,
+    <a href="../reference/glossary.html#coupling">coupling</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 6 —
+    "Objects and Data Structures". The chapter this lesson is built on.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Objects and Data Structures", including the Law of Demeter.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#objects-and-data-structures" target="_blank" rel="noopener">GitHub</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0006-comments.html">
+      <div class="dir">← Prev · L6</div>
+      <div class="ttl">Comments</div>
+    </a>
+    <a class="next" href="0008-error-handling.html">
+      <div class="dir">Next · L8</div>
+      <div class="ttl">Error Handling →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L7 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

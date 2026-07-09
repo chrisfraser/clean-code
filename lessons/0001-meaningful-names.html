@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 · Meaningful Names</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 1 · Code Is for Humans · L1</p>
+  <h1 class="lesson-title">Meaningful Names</h1>
+  <p class="lesson-sub">The fastest way to make any code better — before you know almost any programming —
+  is to name things well.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~10 minutes</span><span class="sep">•</span>
+    <span>🧠 Start here</span><span class="sep">•</span>
+    <span class="tag indigo">Foundations</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Code gets <strong>read far more often than it gets written</strong> — by teammates, and by future-you
+    six months from now.<span class="cite"><a href="#r1">1</a></span> A good name is a tiny piece of
+    documentation baked into the code, one that can never fall out of date. Get naming right and half of "clean
+    code" comes for free. It's also the perfect first habit: you can practise it today, knowing barely any syntax.</p>
+  </div>
+
+  <p>A <strong>meaningful name</strong> answers two questions on its own: <em>what is this?</em> and
+  <em>why does it exist?</em> — so the reader never has to hunt through the code to find out. Below are four
+  rules that do most of the work. In each pair, the two snippets do the <em>exact same thing</em>; only the
+  names change. Read the left, then the right, and feel the difference.</p>
+
+  <!-- ===== RULE 1 ===== -->
+  <h2><span class="num">1</span>Reveal your intent</h2>
+  <p>If a name needs a comment to explain it, the name has failed. Say what the value <em>is</em>.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Hides intent</div>
+      <pre><code><span class="k">const</span> yyyymmdstr = <span class="f">today</span>();
+
+<span class="c">// what is `l`?</span>
+list.<span class="f">forEach</span>(l =&gt; <span class="f">send</span>(l));</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Reveals intent</div>
+      <pre><code><span class="k">const</span> currentDate = <span class="f">today</span>();
+
+
+list.<span class="f">forEach</span>(location =&gt; <span class="f">send</span>(location));</code></pre>
+    </figure>
+  </div>
+  <p>Single letters (<code>l</code>, <code>x</code>, <code>d</code>) force the reader to hold a secret
+  translation in their head — <code>l</code> "really means" location. Just write <code>location</code>.</p>
+
+  <!-- ===== RULE 2 ===== -->
+  <h2><span class="num">2</span>Give magic numbers a name</h2>
+  <p>A bare number dropped into code is a puzzle. Lift it into a named constant — now it explains itself, and
+  you can find every use of it by searching.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Magic number</div>
+      <pre><code><span class="c">// what is 86400000 for?</span>
+<span class="f">setTimeout</span>(blastOff, <span class="n">86400000</span>);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Named constant</div>
+      <pre><code><span class="k">const</span> MILLISECONDS_PER_DAY = <span class="n">24</span> * <span class="n">60</span> * <span class="n">60</span> * <span class="n">1000</span>;
+
+<span class="f">setTimeout</span>(blastOff, MILLISECONDS_PER_DAY);</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== RULE 3 ===== -->
+  <h2><span class="num">3</span>One word per concept</h2>
+  <p>Pick a single word for a single idea and use it everywhere. Three words for one action makes the reader
+  wonder whether they're actually three <em>different</em> actions.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Three words, one idea</div>
+      <pre><code><span class="f">getUserInfo</span>();
+<span class="f">getClientData</span>();
+<span class="f">getCustomerRecord</span>();</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One consistent word</div>
+      <pre><code><span class="f">getUser</span>();
+<span class="f">getUser</span>();
+<span class="f">getUser</span>();</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== RULE 4 ===== -->
+  <h2><span class="num">4</span>Don't repeat the context</h2>
+  <p>The surrounding structure already tells you where you are. Inside a <code>Car</code>, a field named
+  <code>carColor</code> stutters — it's just <code>color</code>.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Repeated context</div>
+      <pre><code><span class="k">const</span> car = {
+  carMake: <span class="s">"Honda"</span>,
+  carModel: <span class="s">"Accord"</span>,
+  carColor: <span class="s">"Blue"</span>,
+};</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Context implied</div>
+      <pre><code><span class="k">const</span> car = {
+  make: <span class="s">"Honda"</span>,
+  model: <span class="s">"Accord"</span>,
+  color: <span class="s">"Blue"</span>,
+};</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== INTERACTIVE: SMELL-FINDER ===== -->
+  <h2><span class="num">5</span>Spot the smell</h2>
+  <p>Here's the real skill: catching a bad name in the wild. Click each one to see why it hurts and the cleaner
+  version.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Which naming rule does each break?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="<code>d</code> tells you nothing — the reader must guess it means &ldquo;days elapsed&rdquo;."
+          data-fix="<code>const daysElapsed = ...</code> — the name now carries the meaning."><code>const d = 30;</code><span class="ff-tag">Rule 1</span></li>
+      <li class="ff-item"
+          data-cause="<code>604800000</code> is a magic number — unsearchable and unexplained."
+          data-fix="<code>const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;</code> and use that."><code>wait(604800000);</code><span class="ff-tag">Rule 2</span></li>
+      <li class="ff-item"
+          data-cause="<code>fetch</code> here but <code>get</code> elsewhere for the same job — two words, one concept."
+          data-fix="Pick one verb — say <code>getOrders</code> — and use it everywhere."><code>fetchOrders()</code> &amp; <code>getOrders()</code><span class="ff-tag">Rule 3</span></li>
+      <li class="ff-item"
+          data-cause="Inside a <code>User</code> object, <code>userName</code> repeats the context."
+          data-fix="Just <code>name</code> — the enclosing <code>User</code> already says whose."><code>user.userName</code><span class="ff-tag">Rule 4</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the four rules above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">You see <code>const d = 86400000;</code> in some code. Cleanest fix?</div>
+    <div class="q-options">
+      <button class="opt" data-feedback="A shorter name still hides what the value means. Name the concept, not the length.">Rename it to <code>ms</code>, which is shorter</button>
+      <button class="opt" data-correct data-feedback="A named constant explains the value and makes every use searchable. This is Rule 2.">Extract a <code>MILLISECONDS_PER_DAY</code> const</button>
+      <button class="opt" data-feedback="A comment can drift out of date; the code can't. Prefer a name over a comment here.">Add a comment <code>// one day</code> above it</button>
+      <button class="opt" data-feedback="A bare number is a puzzle for the next reader. Lift it into a named constant.">Leave it — the raw number is clear</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See Rule 3.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">A codebase mixes <code>getUser</code>, <code>fetchUser</code> and <code>loadUser</code> for the same action. Which rule fixes it?</div>
+    <div class="q-options">
+      <button class="opt" data-feedback="They already reveal intent well enough — the problem is that they disagree with each other.">Rule 1 — reveal what each name means</button>
+      <button class="opt" data-correct data-feedback="Three words for one idea makes a reader suspect three different actions. Pick one verb, reuse it.">Rule 3 — one word per single concept</button>
+      <button class="opt" data-feedback="There are no magic numbers here; the issue is the inconsistent verbs.">Rule 2 — replace the magic numbers</button>
+      <button class="opt" data-feedback="No context is being repeated here; the verbs simply disagree.">Rule 4 — drop the repeated context</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See Rule 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Inside <code>const car = { ... }</code>, a field is written <code>carModel</code>. The cleaner field name is:</div>
+    <div class="q-options">
+      <button class="opt" data-feedback="Still repeats the context in a new disguise. The enclosing object already says it's a car.">Use <code>vehicleModel</code> for a clearer word</button>
+      <button class="opt" data-correct data-feedback="The enclosing car already supplies the context, so the car- prefix just stutters. This is Rule 4.">Use <code>model</code> — the car already says it</button>
+      <button class="opt" data-feedback="Cryptic abbreviations break Rule 1 — they hide intent instead of revealing it.">Use <code>cm</code> so the field reads faster</button>
+      <button class="opt" data-feedback="More words isn't more explicit here — it just repeats the context twice over.">Use <code>theCarModel</code>, the explicit one</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Rename everything</h3>
+    <p>This function works, but its names hide what it does. Rewrite it so a stranger understands it at a glance,
+    applying all four rules. (The number is milliseconds in one week.)</p>
+    <pre><code><span class="k">function</span> <span class="f">proc</span>(arr, num) {
+  <span class="k">const</span> res = arr.<span class="f">filter</span>(u =&gt; u.age &gt;= <span class="n">18</span>);
+  <span class="k">const</span> out = res.<span class="f">slice</span>(<span class="n">0</span>, num);
+  <span class="f">setTimeout</span>(mailUsers, <span class="n">604800000</span>);
+  <span class="k">return</span> out;
+}</code></pre>
+    <p class="go">→ Paste your rewrite back to me and I'll give you feedback line by line. There's no single
+    right answer — good names are a judgement call, and that's exactly what we'll practise.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Reveal intent</strong> — the name says what a thing is and why it exists.</li>
+      <li><strong>Name magic numbers</strong> — a bare number becomes a searchable, self-explaining constant.</li>
+      <li><strong>One word per concept</strong> — pick a verb (or noun) and use it consistently.</li>
+      <li><strong>Don't repeat context</strong> — the enclosing structure already tells you where you are.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 2, "Meaningful Names"</a></div>
+      <div class="desc">The origin of every rule above. Skim it after this lesson — it'll feel familiar, which is
+      the point. Free JS companion with more snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#variables" target="_blank" rel="noopener">clean-code-javascript → Variables</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Not sure why a rule is a rule, or whether your rename is good?
+    Paste it in chat. The fastest way to learn is to interrogate the parts that don't click yet. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#clean-code">clean code</a>,
+    <a href="../reference/glossary.html#meaningful-name">meaningful name</a>,
+    <a href="../reference/glossary.html#magic-number">magic number</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 2 —
+    "Meaningful Names". The chapter this lesson is built on.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="../index.html">
+      <div class="dir">← Course home</div>
+      <div class="ttl">All lessons</div>
+    </a>
+    <a class="next" href="0002-values-variables-types.html">
+      <div class="dir">Next · L2</div>
+      <div class="ttl">Values, Variables &amp; Types →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L1 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

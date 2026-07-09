@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L9 · TypeScript: Types as Intent</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 3 · Data, Errors &amp; Types · L9</p>
+  <h1 class="lesson-title">TypeScript: Types as Intent</h1>
+  <p class="lesson-sub">Types are documentation the machine checks for you — a way to write down what a value
+  is, and let a compiler prove you right before the code ever runs.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🛟 JavaScript, with a safety net</span><span class="sep">•</span>
+    <span class="tag js">TypeScript</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>You already know a little JavaScript. <strong>TypeScript is that same JavaScript</strong> plus a thin
+    layer where you write down what your values are supposed to be — <code>string</code>, <code>number</code>,
+    the shape of an object — and a checker verifies it as you type. It <strong>compiles away to plain
+    JavaScript</strong>,<span class="cite"><a href="#r2">2</a></span> so nothing new ships to the browser; what
+    you get is a whole class of mistakes caught <em>before</em> the code runs, plus documentation that can never
+    fall out of date. This is the naming lesson's idea again — reveal intent — only now the intent is
+    machine-checked.</p>
+  </div>
+
+  <p>Every value in JavaScript already <em>has</em> a type at runtime: <code>"Sam"</code> is a string,
+  <code>42</code> is a number, <code>[1, 2, 3]</code> is an array. TypeScript just lets you <em>write that
+  down</em> and checks it holds.<span class="cite"><a href="#r1">1</a></span> You annotate a value with
+  <code>: Type</code> after its name. The examples below each do the exact same thing at runtime — the only
+  difference is that the right-hand side tells the truth about its values, out loud.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>What a type is</h2>
+  <p>A type is the <em>shape</em> of a value: <code>string</code>, <code>number</code>, <code>boolean</code>,
+  an array like <code>number[]</code> (or <code>Array&lt;number&gt;</code>), or an object. Without annotations,
+  a reader can only guess what a function expects.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Types unknown</div>
+      <pre><code><span class="c">// numbers? strings? who knows</span>
+<span class="k">function</span> <span class="f">priceWithTax</span>(price, rate) {
+  <span class="k">return</span> price * (<span class="n">1</span> + rate);
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Types written down</div>
+      <pre><code><span class="k">function</span> <span class="f">priceWithTax</span>(price: <span class="f">number</span>, rate: <span class="f">number</span>): <span class="f">number</span> {
+  <span class="k">return</span> price * (<span class="n">1</span> + rate);
+}</code></pre>
+    </figure>
+  </div>
+  <p>On the right, calling <code>priceWithTax("10", 0.2)</code> with a <em>string</em> is now a compile error —
+  caught in your editor, not by a confused user later. Just as a good <a
+  href="../reference/glossary.html#meaningful-name">name</a> reveals intent
+  (<a href="0001-meaningful-names.html">Lesson 1</a>), a type reveals intent too — only this one the machine
+  enforces.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>Name your shapes</h2>
+  <p>When an object gets passed around, give its shape a name with <code>type</code>. Now the shape documents
+  itself, is reused in one place, and the checker knows exactly which fields must be present.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Unknown shape</div>
+      <pre><code><span class="c">// what fields does user have?</span>
+<span class="k">function</span> <span class="f">greet</span>(user) {
+  <span class="k">return</span> <span class="s">"Hi "</span> + user.name;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Named, documented shape</div>
+      <pre><code><span class="k">type</span> <span class="f">User</span> = { name: <span class="f">string</span>; age: <span class="f">number</span> };
+
+<span class="k">function</span> <span class="f">greet</span>(user: <span class="f">User</span>): <span class="f">string</span> {
+  <span class="k">return</span> <span class="s">"Hi "</span> + user.name;
+}</code></pre>
+    </figure>
+  </div>
+  <p>A named <code>type</code> reads like a tiny spec: a <code>User</code> is a <code>name</code> <em>and</em> an
+  <code>age</code>. Pass an object missing <code>age</code>, and TypeScript points at the exact call and tells
+  you what's missing.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>Make illegal states unrepresentable</h2>
+  <p>A precise type can forbid bad values that a plain <code>string</code> would happily accept. A
+  <strong>union</strong> lists the only values allowed, separated by <code>|</code> ("or").</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Any string allowed</div>
+      <pre><code><span class="k">let</span> status: <span class="f">string</span>;
+
+status = <span class="s">"activ"</span>;  <span class="c">// typo — compiles fine</span></code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Only valid values</div>
+      <pre><code><span class="k">type</span> <span class="f">Status</span> = <span class="s">"active"</span> | <span class="s">"paused"</span> | <span class="s">"closed"</span>;
+
+<span class="k">let</span> status: <span class="f">Status</span>;
+status = <span class="s">"activ"</span>;  <span class="c">// ✗ compile error</span></code></pre>
+    </figure>
+  </div>
+  <p>Now the three valid states are the <em>only</em> states that compile; the typo is impossible to write. This
+  is one of TypeScript's cleanest wins<span class="cite"><a href="#r1">1</a></span> — you stop guarding against
+  bad values at runtime because they can't exist in the first place.</p>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>Avoid <code>any</code></h2>
+  <p>The <code>any</code> type switches the checker <em>off</em> for that value and throws away every benefit
+  above. It's an escape hatch that quietly turns TypeScript back into untyped JavaScript.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Checker off</div>
+      <pre><code><span class="c">// `any` disables all checks</span>
+<span class="k">function</span> <span class="f">parse</span>(input: <span class="f">any</span>) {
+  <span class="k">return</span> input.<span class="f">trim</span>();
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Checked for you</div>
+      <pre><code><span class="k">function</span> <span class="f">parse</span>(input: <span class="f">string</span>): <span class="f">string</span> {
+  <span class="k">return</span> input.<span class="f">trim</span>();
+}</code></pre>
+    </figure>
+  </div>
+  <p>Reach for a precise type instead. When a shape genuinely isn't known yet — say, JSON off the network — use
+  <code>unknown</code>: it's the honest version of <code>any</code> that forces you to check a value before you
+  use it.</p>
+
+  <!-- ===== INTERACTIVE: FAULT FINDER ===== -->
+  <h2><span class="num">5</span>What will TypeScript flag?</h2>
+  <p>The real skill is predicting the checker. Click each line to see whether TypeScript catches it — or waves
+  it through — and what makes the difference.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Will TypeScript catch each of these — and what makes it catch them?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="The value <code>&quot;10&quot;</code> is a string, but multiplication expects a number &mdash; a bug that runs silently in plain JS."
+          data-fix="Annotate the params: <code>price: number, rate: number</code>. The string call becomes a compile error, caught before it runs."><code>priceWithTax("10", 0.2)</code><span class="ff-tag">Flagged</span></li>
+      <li class="ff-item"
+          data-cause="The object has no <code>age</code>, which <code>type User</code> requires &mdash; so it isn&rsquo;t really a <code>User</code> at all."
+          data-fix="Name the shape: <code>type User = { name: string; age: number }</code>. TypeScript then points at the missing field."><code>greet({ name: "Sam" })</code><span class="ff-tag">Flagged</span></li>
+      <li class="ff-item"
+          data-cause="Because <code>status</code> is typed as <code>string</code>, every string &mdash; typos included &mdash; is accepted. The bug ships."
+          data-fix="Use a union: <code>type Status = 'active' | 'paused' | 'closed'</code>. Now only those three values compile."><code>status = "activ"</code><span class="ff-tag">Waved through</span></li>
+      <li class="ff-item"
+          data-cause="<code>any</code> switches the checker off for <code>data</code> &mdash; every property access and call goes unverified."
+          data-fix="Give it a precise type, or <code>unknown</code> when the shape isn&rsquo;t known yet, which forces a check before use."><code>data: any</code><span class="ff-tag">Unchecked</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's it." data-explain-wrong="Re-read the section above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">What are TypeScript types, in one phrase?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Yes — notes about your values that the compiler verifies every build, then erases.">Documentation the compiler checks for you</button>
+      <button class="opt" data-feedback="Types aren't comments — unlike comments, the compiler enforces them so they can't drift.">Comments the reader must remember to update</button>
+      <button class="opt" data-feedback="There's no runtime engine — types are erased when TypeScript compiles to plain JS.">A runtime engine that slows your code down</button>
+      <button class="opt" data-feedback="Types don't ship — they're stripped out during compilation to plain JavaScript.">Extra source that ships straight to users</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See section 3.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text"><code>type Status = "active" | "paused"</code>. What does it buy you?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Right — the union lists the only legal values, so a typo like 'activ' won't compile.">Only the listed values compile; typos fail</button>
+      <button class="opt" data-feedback="Unions don't change runtime speed; they restrict which values the checker accepts.">The values run faster than plain strings do</button>
+      <button class="opt" data-feedback="No — once it's a union, other strings are rejected, which is exactly the point.">Any string still works, plus these three do</button>
+      <button class="opt" data-feedback="Unions don't rename anything at run time; they constrain values at compile time.">It renames the strings for you at run time</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Why avoid the <code>any</code> type?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Exactly — any opts a value out of checking, discarding every guarantee TypeScript gives.">It switches the type checker off entirely</button>
+      <button class="opt" data-feedback="any doesn't affect bundle size; it just removes the type checks on that value.">It makes the compiled bundle much larger</button>
+      <button class="opt" data-feedback="any isn't about speed — it's that the checker stops verifying that value at all.">It is slower than every other type option</button>
+      <button class="opt" data-feedback="any is allowed — that's the danger; the point is it silently turns checking off.">It is forbidden by the TypeScript compiler</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Write down the types</h3>
+    <p>This plain-JavaScript function works, but nothing says what an <code>order</code> is. Add parameter and
+    return type annotations, and define a named <code>type Order</code> for the object it takes.</p>
+    <pre><code><span class="k">function</span> <span class="f">invoiceTotal</span>(order) {
+  <span class="k">const</span> tax = order.subtotal * order.taxRate;
+  <span class="k">return</span> order.subtotal + tax;
+}</code></pre>
+    <p class="go">→ Paste your typed version back to me and I'll check it line by line — whether the shape is
+    right, and whether a union could make any field even tighter.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Types are checked documentation</strong> — you write down what a value is; the compiler proves it, then erases it.</li>
+      <li><strong>Name your shapes</strong> — a <code>type</code> gives an object a self-documenting, reusable spec.</li>
+      <li><strong>Make illegal states unrepresentable</strong> — a union lets only the valid values compile.</li>
+      <li><strong>Avoid <code>any</code></strong> — it turns the checker off; use a precise type, or <code>unknown</code> when the shape is unknown.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">TypeScript Handbook — "Everyday Types"</a></div>
+      <div class="desc">The official tour of the types you'll use daily: primitives, arrays, objects, unions and
+      <code>any</code>. Skim it after this lesson — it covers each idea above in the authors' own words. New to
+      the language? Start with
+      <a href="https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html" target="_blank" rel="noopener">TypeScript for JavaScript Programmers</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Unsure whether a value should be a union, an object type, or just
+    a <code>string</code>? Paste your code in chat and we'll work out the tightest type together. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#type">type</a>,
+    <a href="../reference/glossary.html#meaningful-name">meaningful name</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Microsoft. <i>The TypeScript Handbook</i> — "Everyday Types". Primitives, objects, arrays, union
+    types and <code>any</code>; the basis for this lesson.
+    <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">typescriptlang.org</a>.</li>
+    <li id="r2">Microsoft. <i>The TypeScript Handbook</i> — "TypeScript for JavaScript Programmers". How TypeScript
+    adds a type layer over JavaScript and compiles down to plain JS.
+    <a href="https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html" target="_blank" rel="noopener">typescriptlang.org</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0008-error-handling.html">
+      <div class="dir">← Prev · L8</div>
+      <div class="ttl">Error Handling</div>
+    </a>
+    <a class="next" href="0010-unit-tests-tdd.html">
+      <div class="dir">Next · L10</div>
+      <div class="ttl">Unit Tests &amp; TDD →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L9 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

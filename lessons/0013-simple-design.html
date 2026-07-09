@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L13 · Simple Design</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+<style>
+  /* Lesson-specific: the .checklist-widget is wired by widgets.js but has no
+     shared CSS yet, so it gets a minimal, token-matched skin here. */
+  .checklist-widget { background:#fff; border:1px solid var(--rule); border-top:4px solid var(--good); border-radius:var(--radius); padding:1.1rem 1.2rem 1.2rem; margin:1.8rem 0; box-shadow:var(--shadow); }
+  .checklist-widget .cl-title { font-family:var(--sans); font-weight:700; font-size:.92rem; color:var(--indigo-deep); margin-bottom:.7rem; }
+  .checklist { list-style:none; margin:0; padding:0; display:grid; gap:.45rem; }
+  .checklist li[data-check] { font-family:var(--sans); font-size:.94rem; cursor:pointer; position:relative; padding:.6rem .8rem .6rem 2.4rem; border:1.5px solid var(--rule); border-radius:8px; background:var(--paper); color:var(--ink); transition:border-color .12s, background .12s; }
+  .checklist li[data-check]::before { content:"\2610"; position:absolute; left:.8rem; top:.5rem; font-size:1.1rem; color:var(--ink-faint); }
+  .checklist li[data-check]:hover { border-color:var(--good); }
+  .checklist li[data-check].done { border-color:var(--good); background:#eef7ef; color:#245c30; font-weight:600; }
+  .checklist li[data-check].done::before { content:"\2611"; color:var(--good); }
+  .checklist-bar { font-family:var(--sans); font-size:.8rem; font-weight:700; letter-spacing:.04em; color:var(--good); text-align:right; margin-top:.9rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 5 · Putting It Together · L13</p>
+  <h1 class="lesson-title">Simple Design</h1>
+  <p class="lesson-sub">Twelve lessons, four rules, one goal. This is where every habit you've built
+  clicks into a single checklist you can run over any code you write.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🎓 The capstone — it all adds up</span><span class="sep">•</span>
+    <span class="tag build">Capstone</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>This is the graduation. Everything in the course has pointed at one thing: <strong>code the next
+    human can read and change</strong> — a teammate, or you in six months. Kent Beck compressed that whole
+    aim into <strong>four small rules of simple design</strong>, checked in a fixed order.<span class="cite"><a href="#r1">1</a></span>
+    They're not new material; they're the twelve lessons behind you, folded into something you can hold in one hand.</p>
+  </div>
+
+  <p>You don't need to memorise a hundred guidelines. When a design decision is unclear — keep this class or
+  delete it? extract this line or leave it? — you run the same four questions, <em>in order</em>, and the answer
+  falls out. Correctness first. Then clarity. Then no repetition. Then nothing spare.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>One idea behind all of it</h2>
+  <p>Strip the course down and a single sentence is left: <strong>write code the next human can read and
+  change without fear.</strong> Naming, small functions, honest errors, tests, refactoring — every habit was a
+  different route to that same place. Beck's genius was to notice you can check for it with four rules, applied
+  in priority order, so they never fight each other.</p>
+  <div class="callout key">
+    <div class="callout-label">🔑 The whole course, in one line</div>
+    <p>Clean code isn't clever code. It's code the next person — who might be you — can <strong>read, trust,
+    and safely change</strong>. Hold that goal and the four rules below are just how you get there.</p>
+  </div>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>The four rules</h2>
+  <p>Straight from <em>Clean Code</em>, Chapter 12.<span class="cite"><a href="#r1">1</a></span> The order is the
+  point: you only move to a rule once the ones above it already hold. A gorgeous name on code that doesn't work
+  is worthless, so correctness wins first. Read them top to bottom.</p>
+  <ol class="steps">
+    <li>
+      <div class="step-title">Passes all its tests</div>
+      <div class="step-detail">It has to <em>work</em> — and you must be able to <strong>prove</strong> it, not
+      just hope it. This is why we wrote tests (L10): they're the safety net that lets you clean up everything
+      below without breaking behaviour. No tests, no confidence, no safe changes.</div>
+    </li>
+    <li>
+      <div class="step-title">Reveals its intent</div>
+      <div class="step-detail">Now that it works, make it <strong>read like what it does</strong>. No cryptic
+      names, no puzzles (L1, L4, L6). A stranger should follow the code without a decoder ring. Good names are
+      documentation that can never go stale.</div>
+    </li>
+    <li>
+      <div class="step-title">No duplication</div>
+      <div class="step-detail">Every idea gets <strong>exactly one home</strong> — the DRY principle (L12).<span class="cite"><a href="#r2">2</a></span> Two
+      copies of a rule means two places to fix it, and one you'll forget. Once the code works and reads clearly,
+      fold the repeats into a single source of truth.</div>
+    </li>
+    <li>
+      <div class="step-title">Fewest elements</div>
+      <div class="step-detail">With the first three holding, delete anything spare — needless classes, methods,
+      or indirection (L4, L11). If removing it costs you nothing, it was never earning its keep. Minimalism is
+      the reward you take <em>last</em>, never at the expense of the rules above.</div>
+    </li>
+  </ol>
+  <div class="callout note">
+    <div class="callout-label">◆ Why the order matters</div>
+    <p>Correctness → clarity → no duplication → minimalism. Never trade a higher rule for a lower one: don't
+    break a test to remove a line, and don't hide intent just to be terse. The rules serve the goal, and the
+    goal is the reader.</p>
+  </div>
+
+  <p>Rule two in a single breath — same behaviour, one reveals what it means and one doesn't:</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Hides intent</div>
+      <pre><code><span class="k">const</span> d = (b - a) / a;</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Reveals intent</div>
+      <pre><code><span class="k">const</span> growthRate = (now - start) / start;</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>A worked example</h2>
+  <p>Here's a small program that works but hurts to read: a cryptic name, a tax formula copied twice, and bare
+  magic numbers. Watch the four rules clean it up — <em>in order</em> — without ever changing what it computes.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Before · works, but messy</div>
+      <pre><code><span class="k">function</span> <span class="f">calc</span>(o) {
+  <span class="k">const</span> disc = o.total - o.total * <span class="n">0.15</span>;
+  <span class="k">const</span> t = disc + disc * <span class="n">0.2</span>;          <span class="c">// tax</span>
+  <span class="k">const</span> full = o.total + o.total * <span class="n">0.2</span>; <span class="c">// tax again</span>
+  <span class="k">if</span> (o.member) <span class="k">return</span> t;
+  <span class="k">return</span> full;
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">After · same result, clean</div>
+      <pre><code><span class="k">const</span> TAX_RATE = <span class="n">0.2</span>;
+<span class="k">const</span> MEMBER_DISCOUNT = <span class="n">0.15</span>;
+
+<span class="k">const</span> <span class="f">withTax</span> = (amount) =&gt; amount + amount * TAX_RATE;
+
+<span class="k">function</span> <span class="f">orderTotal</span>(order) {
+  <span class="k">const</span> base = order.member
+    ? order.total * (<span class="n">1</span> - MEMBER_DISCOUNT)
+    : order.total;
+  <span class="k">return</span> <span class="f">withTax</span>(base);
+}</code></pre>
+    </figure>
+  </div>
+  <p>The same test — a member's £100 order comes to <code>102</code>, a non-member's to <code>120</code> — stays
+  green through every move. Here's which rule drove each change:</p>
+  <ol>
+    <li><strong>Passes its tests (rule 1)</strong> — we never touched behaviour. That green test is the whole
+    reason we could rearrange the code fearlessly. It's the invariant, not a step.</li>
+    <li><strong>Reveals intent (rule 2)</strong> — <code>calc</code> → <code>orderTotal</code>,
+    <code>o</code> → <code>order</code>, and the bare <code>0.2</code> / <code>0.15</code> became
+    <code>TAX_RATE</code> / <code>MEMBER_DISCOUNT</code>.</li>
+    <li><strong>No duplication (rule 3)</strong> — the tax formula <code>x + x * 0.2</code> appeared twice; it now
+    lives in exactly one place, <code>withTax</code>.</li>
+    <li><strong>Fewest elements (rule 4)</strong> — with <code>withTax</code> doing the work, the throwaway
+    <code>disc</code> / <code>t</code> / <code>full</code> temporaries are gone. Nothing spare is left to read.</li>
+  </ol>
+
+  <!-- ===== SECTION 4 ===== -->
+  <h2><span class="num">4</span>Where you go from here</h2>
+  <p>You now have the <strong>vocabulary</strong> and the <strong>habits</strong>. What's left is the part no
+  lesson can hand you: judgement, which only comes from writing real code and getting real feedback. So keep going.</p>
+  <ul>
+    <li><strong>Practise with feedback.</strong> Work through the <a href="https://exercism.org/tracks/javascript" target="_blank" rel="noopener">Exercism JavaScript track</a> — small exercises with <em>free volunteer mentors</em> who read your solution and push it cleaner.<span class="cite"><a href="#r3">3</a></span></li>
+    <li><strong>Read the book, cover to cover.</strong> Now that the ideas are familiar, <em>Clean Code</em> will read like meeting old friends. The chapters go deeper than any summary can.</li>
+    <li><strong>Keep working with me.</strong> Paste code in and ask why. Interrogating the parts that don't click yet is the fastest way to turn rules into instinct.</li>
+    <li><strong>Live the Boy Scout Rule.</strong> Leave every file a little cleaner than you found it — one better name, one deleted duplicate. Done daily, that habit compounds into a clean codebase.</li>
+  </ul>
+  <div class="callout build">
+    <div class="callout-label">✔ You made it</div>
+    <p>Thirteen lessons ago, clean code was a vague feeling. Now it's four rules you can name and apply on
+    purpose. That's real craftsmanship. Be proud — and keep the Card close as you write. Congratulations. 🎓</p>
+  </div>
+
+  <!-- ===== INTERACTIVE: CHECKLIST ===== -->
+  <h2><span class="num">5</span>Run this over your own code</h2>
+  <p>This is the tool you take with you. Open something you wrote recently and tick each rule it truly passes —
+  <em>in order</em>. The first one it fails is exactly where to start.</p>
+  <div class="checklist-widget">
+    <div class="cl-title">The four rules of simple design</div>
+    <ul class="checklist">
+      <li data-check>Passes all its tests</li>
+      <li data-check>Reveals its intent (good names)</li>
+      <li data-check>No duplication (DRY)</li>
+      <li data-check>Nothing spare (fewest elements)</li>
+    </ul>
+    <div class="checklist-bar"><span data-checklist-progress></span></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Three questions on the rules and the order they run in. Pull the answers from memory — that's what makes
+  them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the four rules, in order.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">The FIRST rule of simple design — the highest priority — is that…</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Correctness comes first — a design that doesn't work isn't clean, it's broken. This is Beck's rule one.">It passes all of its tests</button>
+      <button class="opt" data-feedback="Vital, but that's rule two. Clarity only counts once the code actually works and its tests pass.">It reveals its intent well</button>
+      <button class="opt" data-feedback="That's rule three (DRY). It waits until the code both works and already reads clearly.">It contains no duplication</button>
+      <button class="opt" data-feedback="That's the last rule. Minimalism is what you reach for once the first three already hold.">It has the fewest elements</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="Remember the order: tests, intent, then duplication.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">Your code works and reveals its intent. According to the rules, the very next thing to do is…</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Right — rule three. Once it works and reads clearly, give every idea exactly one home (DRY).">Remove all of the duplication</button>
+      <button class="opt" data-feedback="Tests are rule one — they come before intent, not after it. The next move here is removing duplication.">Add tests for the new method</button>
+      <button class="opt" data-feedback="Splitting for its own sake adds elements, not removes them. The next rule is killing duplication.">Split it into smaller classes</button>
+      <button class="opt" data-feedback="Renaming is rule two, revealing intent — which you've just done. Duplication is what comes next.">Rename the unclear variables</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="Every rule is a means to this one end.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Beneath all four rules — and every lesson in this course — sits a single goal. It is:</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="That's the whole course in one line. Every rule is just a means to this single end.">Code the next human can read and change</button>
+      <button class="opt" data-feedback="Speed matters sometimes, but it isn't the goal the rules serve — the next human's understanding is.">Code that runs as fast as possible now</button>
+      <button class="opt" data-feedback="New syntax isn't the aim. The rules serve the next human who has to read and change your code.">Code that uses the newest features too</button>
+      <button class="opt" data-feedback="Cleverness usually hurts the next reader. The goal is code they can comfortably read and change.">Code with the cleverest one-line tricks</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your graduation exercise · do this with your tutor</div>
+    <h3>Refactor it against all four rules — and prove it</h3>
+    <p>This cart checkout works, but it breaks every rule below rule one: a meaningless name, the line total
+    computed twice, a fistful of magic numbers, and three abstraction levels crammed into one function. And it
+    has no test at all.</p>
+    <pre><code><span class="k">function</span> <span class="f">go</span>(items, coupon) {
+  <span class="k">let</span> sub = <span class="n">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> it <span class="k">of</span> items) {
+    sub += it.price * it.qty;
+  }
+  <span class="k">for</span> (<span class="k">const</span> it <span class="k">of</span> items) {
+    <span class="f">console</span>.<span class="f">log</span>(it.name + <span class="s">": $"</span> + (it.price * it.qty));
+  }
+  <span class="k">let</span> total = sub;
+  <span class="k">if</span> (coupon === <span class="s">"SAVE10"</span>) {
+    total = sub - sub * <span class="n">0.1</span>;
+  }
+  <span class="k">if</span> (total &lt; <span class="n">50</span>) {
+    total += <span class="n">5.99</span>;
+  }
+  total += total * <span class="n">0.08</span>;
+  <span class="k">return</span> total;
+}</code></pre>
+    <p>Two jobs, in this order:</p>
+    <ol>
+      <li><strong>Write one unit test first</strong> (rule 1) — pin down what <code>go</code> returns for a known
+      cart, so your refactor can't silently break it.</li>
+      <li><strong>Then apply rules 2–4</strong> — a name that reveals intent, the duplicated line total pulled
+      into one place, magic numbers named, and each pricing step at its own level of abstraction.</li>
+    </ol>
+    <p class="go">→ Paste your test <em>and</em> your rewrite back to me and I'll review it against all four rules,
+    line by line. This is your capstone — take your time, and make it clean.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>The four rules, in order</strong> — passes its tests, reveals its intent, no duplication,
+      fewest elements.</li>
+      <li><strong>Order is non-negotiable</strong> — never trade a higher rule for a lower one; correctness
+      beats clarity beats DRY beats minimalism.</li>
+      <li><strong>They compress the whole course</strong> — every lesson was a route to one of these four checks.</li>
+      <li><strong>One goal under everything</strong> — code the next human can read, trust, and safely change.</li>
+      <li><strong>Keep practising</strong> — real feedback on real code, on Exercism and with your tutor, is what
+      turns the rules into instinct.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 12, "Emergence"</a></div>
+      <div class="desc">Where Robert Martin lays out Kent Beck's four rules of simple design in priority order —
+      the backbone of this whole lesson. Then keep the habit alive with free, mentored practice on the
+      <a href="https://exercism.org/tracks/javascript" target="_blank" rel="noopener">Exercism JavaScript track</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — and I'm not going anywhere.</b> Finishing the lessons isn't the end of the tutoring.
+    Bring me your refactors, your Exercism solutions, the code smell you can't name. Confused beats stuck — keep asking.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#dry">DRY</a>,
+    <a href="../reference/glossary.html#single-responsibility">single responsibility</a>,
+    <a href="../reference/glossary.html#unit-test">unit test</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 12 —
+    "Emergence". Presents Kent Beck's four rules of simple design, in priority order — the source for this lesson.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — the JavaScript companion to the book, especially its
+    "Don't repeat yourself" section.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#dont-repeat-yourself-dry" target="_blank" rel="noopener">GitHub</a>.</li>
+    <li id="r3">Exercism — <i>JavaScript track</i>. Free coding exercises with volunteer human mentoring; the place
+    to keep practising what this course taught.
+    <a href="https://exercism.org/tracks/javascript" target="_blank" rel="noopener">exercism.org</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0012-code-smells-refactoring.html">
+      <div class="dir">← Prev · L12</div>
+      <div class="ttl">Code Smells &amp; Refactoring</div>
+    </a>
+    <a class="next" href="../index.html">
+      <div class="dir">Course complete 🎓</div>
+      <div class="ttl">Back to all lessons →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L13 of the clean-code course · the capstone ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

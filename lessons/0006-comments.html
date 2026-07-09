@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L6 · Comments</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 2 · Functions · L6</p>
+  <h1 class="lesson-title">Comments</h1>
+  <p class="lesson-sub">The clean-code stance is blunter than you'd expect: most comments are a small failure
+  to say it in code. The good ones are few, and specific.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~10 minutes</span><span class="sep">•</span>
+    <span>🧠 The rule that surprises people</span><span class="sep">•</span>
+    <span class="tag indigo">Functions</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>Beginners are taught to "comment your code", so this lesson lands as a shock: the cleanest code carries
+    <strong>almost no comments</strong>.<span class="cite"><a href="#r1">1</a></span> A comment can't be run, tested
+    or type-checked — so it drifts out of date while the code marches on, and a wrong comment is worse than none.
+    The habit to build is to spend your effort making the <em>code</em> say it, and to write a comment only when
+    the code genuinely can't. Learn to tell those two cases apart and you'll delete more comments than you write.</p>
+  </div>
+
+  <p>The point isn't "comments are bad." It's that a comment is often an <strong>apology</strong> — an admission
+  that the code failed to explain itself.<span class="cite"><a href="#r2">2</a></span> Your first move on seeing one
+  should be: <em>can I make this comment unnecessary?</em> Usually a better name or a small extraction does it.
+  In each pair below, both snippets behave identically; only the comments (and the names) change.</p>
+
+  <!-- ===== SECTION 1 ===== -->
+  <h2><span class="num">1</span>A comment is often an apology</h2>
+  <p>The ideal is code so clear it needs no explanation. When a comment is guarding a gnarly condition, the
+  comment is doing the naming that the code should be doing. Give the condition a name instead.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Comment props up the code</div>
+      <pre><code><span class="c">// Check if the employee is eligible for full benefits</span>
+<span class="k">if</span> ((employee.flags &amp; HOURLY_FLAG) &amp;&amp; employee.age &gt; <span class="n">65</span>) {
+  <span class="c">// ...</span>
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">The name says it</div>
+      <pre><code><span class="k">if</span> (employee.<span class="f">isEligibleForFullBenefits</span>()) {
+  <span class="c">// ...</span>
+}</code></pre>
+    </figure>
+  </div>
+  <p>The condition's name now carries the exact sentence the comment used to hold — except this version can't fall
+  out of sync, because it <em>is</em> the code. This is two earlier habits meeting: a
+  <a href="0001-meaningful-names.html">meaningful name</a> (Lesson 1) plus the <em>extract-a-function</em> move
+  you met when a function should do one thing (Lesson 4). Reach for those before you reach for a comment.</p>
+
+  <!-- ===== SECTION 2 ===== -->
+  <h2><span class="num">2</span>The good comments (worth writing)</h2>
+  <p>Some comments earn their place — because the thing they say <em>can't</em> live in a name. They fall into a
+  short list: explaining <strong>why</strong> (intent or rationale a name can't hold), <strong>warning</strong> of
+  a consequence, a <code>TODO</code> marking work still owed, a legal or licence header, and documentation for a
+  <strong>public API</strong> others call without reading the source.<span class="cite"><a href="#r2">2</a></span></p>
+  <p>Here's the kind that pays for itself — a <em>why</em>. Nothing about the code shows the reason for the choice,
+  so the comment supplies it:</p>
+  <div class="codefig">
+    <div class="difflabel">✓ A comment worth keeping — it explains WHY</div>
+    <pre><code><span class="c">// Using a Set here — the id list can exceed 100k and</span>
+<span class="c">// includes() would be O(n) on every membership check.</span>
+<span class="k">const</span> seen = <span class="k">new</span> <span class="f">Set</span>(ids);
+<span class="k">if</span> (seen.<span class="f">has</span>(id)) <span class="f">flag</span>(id);</code></pre>
+  </div>
+  <p>A future reader might "simplify" this back to an array and quietly reintroduce the slowdown. The comment
+  isn't restating what the code does — you can see that — it's protecting a decision the code can't justify on its
+  own. That's the test: a good comment tells you something the code cannot.</p>
+
+  <!-- ===== SECTION 3 ===== -->
+  <h2><span class="num">3</span>The bad comments (delete them)</h2>
+  <p>Most comments in the wild fail that test. Three offenders show up again and again — and the fix for all three
+  is the same word: <em>delete</em>.</p>
+
+  <p><strong>Redundant.</strong> A comment that restates the code adds nothing but a second thing to keep in sync.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Says what the code says</div>
+      <pre><code><span class="c">// increment i by one</span>
+i++;</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Just the code</div>
+      <pre><code>i++;</code></pre>
+    </figure>
+  </div>
+
+  <p><strong>Commented-out code.</strong> Left in "just in case", it becomes noise the reader must skip and can
+  never trust to be current. Delete it — <code>git</code> remembers every version you ever had.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Dead code left behind</div>
+      <pre><code><span class="c">// oldCalculate(total, rate);</span>
+<span class="c">// oldCalculate(total, rate, region);</span>
+<span class="f">calculate</span>(total, rate, region);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Only live code</div>
+      <pre><code><span class="f">calculate</span>(total, rate, region);</code></pre>
+    </figure>
+  </div>
+
+  <p><strong>Journal / changelog.</strong> A running history at the top of a file is a job version control already
+  does perfectly — with dates and authors you can't fake or forget to update.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">A changelog in the file</div>
+      <pre><code><span class="c">// 2021-03-02  MG  added tax logic</span>
+<span class="c">// 2021-06-14  RK  fixed rounding bug</span>
+<span class="c">// 2022-01-08  MG  refactored helpers</span>
+<span class="k">function</span> <span class="f">total</span>(items) { <span class="c">/* ... */</span> }</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Let git hold the history</div>
+      <pre><code><span class="k">function</span> <span class="f">total</span>(items) { <span class="c">/* ... */</span> }</code></pre>
+    </figure>
+  </div>
+
+  <!-- ===== INTERACTIVE: FAULT-FINDER ===== -->
+  <h2><span class="num">4</span>Good comment or bad comment?</h2>
+  <p>The real skill is judging one on sight. Click each comment to see whether it earns its place — and why.</p>
+  <div class="faultfinder">
+    <div class="ff-q">Which of these should you keep, and which should you delete?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="The name <code>getUserName()</code> already says exactly this, so the comment only echoes the code sitting right beneath it."
+          data-fix="Delete it. The function name is the documentation here — a redundant comment is one more thing to keep in sync for no gain."><code>// returns the user's name</code> on <code>getUserName()</code><span class="ff-tag">Redundant</span></li>
+      <li class="ff-item"
+          data-cause="This flags a real-world quirk &mdash; an upstream API sending two date formats &mdash; that no variable name could carry on its own."
+          data-fix="Keep it. Explaining <em>why</em> the extra handling exists is exactly the kind of warning a comment is for."><code>// HACK: API sends dates in 2 formats — normalise both</code><span class="ff-tag">Warning</span></li>
+      <li class="ff-item"
+          data-cause="Commented-out code is dead weight: the reader must mentally skip it and can never be sure it still works or matters."
+          data-fix="Delete it. Version control remembers every old version — <code>git log</code> is your safety net, not a comment block."><code>// function oldTotal(x) { ... }</code><span class="ff-tag">Dead code</span></li>
+      <li class="ff-item"
+          data-cause="A <code>TODO</code> records a genuine gap the code doesn't handle yet — intent that the code can't show because the work isn't done."
+          data-fix="Keep it. A specific, actionable TODO is a legitimate comment, and tools can list them for you."><code>// TODO: handle the empty-cart case</code><span class="ff-tag">TODO</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">5</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="Exactly — name it." data-explain-wrong="Re-read section 1.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">Best fix for a comment that explains a complicated <code>if</code> condition?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="The name replaces the comment and can never drift out of date — Lesson 1 and Lesson 4 at work.">Extract the condition into a named boolean function</button>
+      <button class="opt" data-feedback="A longer comment is more to maintain and can still rot. Prefer a name the code itself enforces.">Add a fuller comment above it to spell out the logic</button>
+      <button class="opt" data-feedback="Better names help, but the comment is now redundant — lift the whole condition into one function.">Rename the inner variables and keep the comment too</button>
+      <button class="opt" data-feedback="A comment is a small failure to express intent in code. Tricky logic is exactly what to name.">Nothing — a comment on tricky logic is always fine</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See section 3.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">You find a big block of commented-out code. Do what?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Git holds every past version. Dead code left in place is just noise the next reader must skip.">Delete it — version control already remembers it</button>
+      <button class="opt" data-feedback="It rots silently and nobody trusts it later. Pull old code from git when you actually need it.">Keep it as a handy reference for a future rewrite</button>
+      <button class="opt" data-feedback="That preserves the noise, not the value. Delete it; the history lives safely in version control.">Wrap it in a clear TODO note so nobody deletes it</button>
+      <button class="opt" data-feedback="Out of the way is still in the file. Commented-out code should be removed, not relocated.">Move it to the bottom of the file, out of the way</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Yes." data-explain-wrong="See section 2.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text">Which comment genuinely earns its place?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="Good comments carry intent, rationale or a warning — the WHY a name can't hold. That earns it.">One that explains why the code does an odd thing</button>
+      <button class="opt" data-feedback="That just duplicates the code and can fall out of sync. Redundant comments should be deleted.">One that restates in English what the line does</button>
+      <button class="opt" data-feedback="Echoing the name adds nothing the reader can't already see one line below. Delete it.">One that repeats the function name above the code</button>
+      <button class="opt" data-feedback="That's a changelog — git already records who changed what and when, more reliably. Delete it.">One that lists who changed the file and the date</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Clear the comments</h3>
+    <p>This function runs fine, but it's peppered with comments doing work the code should do. Remove or replace
+    all three: delete the redundant one, delete the commented-out line, and where a comment is explaining a
+    condition, <strong>extract a well-named function</strong> so the name does the explaining instead. Rename the
+    cryptic variables while you're there.</p>
+    <pre><code><span class="k">function</span> <span class="f">checkout</span>(c) {
+  <span class="c">// the cart total in cents</span>
+  <span class="k">const</span> t = c.total;
+  <span class="c">// if the user is a gold member and spent over 100 dollars</span>
+  <span class="k">if</span> (c.tier === <span class="s">"gold"</span> &amp;&amp; t &gt; <span class="n">10000</span>) {
+    <span class="f">applyFreeShipping</span>(c);
+  }
+  <span class="c">// applyDiscount(c, 0.1);</span>
+  <span class="k">return</span> t;
+}</code></pre>
+    <p class="go">→ Paste your rewrite back to me and I'll go through it line by line. There's no single right answer —
+    which comments to keep is a judgement call, and that's exactly the judgement we're practising.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Prefer a name over a comment</strong> — if a comment explains a condition or value, name it instead.</li>
+      <li><strong>Good comments explain WHY</strong> — intent, rationale, a warning, a real TODO, or a licence header.</li>
+      <li><strong>Delete redundant comments</strong> — anything that just restates the code is noise that can rot.</li>
+      <li><strong>Delete commented-out code</strong> and file changelogs — version control already remembers them.</li>
+      <li><strong>A comment is a small failure</strong> to express yourself in code — write one only when the code can't.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 4, "Comments"</a></div>
+      <div class="desc">Martin's full taxonomy of good comments (legal, informative, intent, warning, TODO, amplification)
+      and bad ones (redundant, misleading, journal, commented-out). Free JS companion with runnable snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#comments" target="_blank" rel="noopener">clean-code-javascript → Comments</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Unsure whether one of your comments earns its place, or how to turn
+    a comment into a name? Paste the code in chat and we'll judge each one together. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#meaningful-name">meaningful name</a>,
+    <a href="../reference/glossary.html#refactor">refactor</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 4 —
+    "Comments". The chapter this lesson is built on.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Comments". The JavaScript adaptation of Martin's rules.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#comments" target="_blank" rel="noopener">GitHub</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0005-functions-arguments-side-effects.html">
+      <div class="dir">← Prev · L5</div>
+      <div class="ttl">Functions II · Arguments &amp; Side Effects</div>
+    </a>
+    <a class="next" href="0007-objects-and-data.html">
+      <div class="dir">Next · L7</div>
+      <div class="ttl">Objects vs. Data Structures →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L6 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>

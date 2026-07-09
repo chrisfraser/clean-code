@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Code · Glossary</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<style>
+  dl.terms { margin: 0; }
+  .term { margin: 0; padding: 1.3rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 4rem; }
+  .term:target { background: #f4f3fd; border-radius: 8px; padding-inline: 1rem; margin-inline: -1rem; }
+  .term dt { font-family: var(--sans); font-weight: 700; font-size: 1.08rem; color: var(--indigo-deep); }
+  .term dt .also { font-weight: 400; font-size: .82rem; color: var(--ink-faint); margin-left: .5rem; }
+  .term dd { margin: .35rem 0 0; }
+  .term .avoid { font-family: var(--sans); font-size: .82rem; color: var(--ink-faint); margin-top: .35rem; }
+  .term .avoid b { color: var(--ink-soft); }
+  .grp { font-family: var(--sans); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--indigo); margin: 2.4rem 0 .3rem; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="checklist.html">The Card</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Reference · canonical vocabulary</p>
+  <h1 class="lesson-title">Glossary</h1>
+  <p class="lesson-sub">The shared language of this course. When a lesson uses one of these words, it means
+  exactly this.</p>
+
+  <p class="grp">The craft</p>
+  <dl class="terms">
+    <div class="term" id="clean-code">
+      <dt>Clean code</dt>
+      <dd>Code written to be <strong>read and changed by a human</strong>, not merely to run. It reveals its
+      intent, holds few surprises, and can be modified without fear.</dd>
+      <div class="avoid"><b>Avoid</b>: "good code", "nice code" — too vague to act on.</div>
+    </div>
+    <div class="term" id="refactor">
+      <dt>Refactor</dt>
+      <dd>Changing the <em>structure</em> of code without changing what it does — to make it clearer or simpler.
+      Behaviour stays identical; only the reading experience improves.</dd>
+      <div class="avoid"><b>Avoid</b>: "rewrite", "fix" — those change behaviour; refactoring does not.</div>
+    </div>
+    <div class="term" id="technical-debt">
+      <dt>Technical debt</dt>
+      <dd>The future cost of a quick-and-messy choice made now — paid back with interest every time someone has
+      to read or change that code.</dd>
+    </div>
+  </dl>
+
+  <p class="grp">Names &amp; values</p>
+  <dl class="terms">
+    <div class="term" id="meaningful-name">
+      <dt>Meaningful name</dt>
+      <dd>A name that answers <em>what is this?</em> and <em>why does it exist?</em> without a comment — so the
+      reader never has to look elsewhere to understand it.</dd>
+      <div class="avoid"><b>Avoid</b>: "descriptive name" — meaningful is the stronger bar we hold to.</div>
+    </div>
+    <div class="term" id="magic-number">
+      <dt>Magic number</dt>
+      <dd>An unexplained literal value sitting in the middle of code (e.g. <code>86400000</code>). Replaced by a
+      <strong>named constant</strong> that explains it and can be searched for.</dd>
+    </div>
+    <div class="term" id="variable">
+      <dt>Variable</dt>
+      <dd>A named box that holds a <strong>value</strong>. Declared with <code>const</code> (can't be reassigned)
+      or <code>let</code> (can). Prefer <code>const</code>.</dd>
+    </div>
+    <div class="term" id="scope">
+      <dt>Scope</dt>
+      <dd>The region of code where a name is visible. <strong>Smaller scope is cleaner</strong>: a variable used
+      near where it's declared is easier to reason about.</dd>
+    </div>
+    <div class="term" id="immutable">
+      <dt>Immutable <span class="also">/ const</span></dt>
+      <dd>A value that never changes after it's created. Immutability removes a whole class of surprises — nothing
+      can silently rewrite it behind your back.</dd>
+    </div>
+  </dl>
+
+  <p class="grp">Functions</p>
+  <dl class="terms">
+    <div class="term" id="function">
+      <dt>Function</dt>
+      <dd>A named block of code that takes <strong>arguments</strong> (inputs), does a job, and often
+      <strong>returns</strong> a value (output). The basic unit of reuse and of clean structure.</dd>
+    </div>
+    <div class="term" id="do-one-thing">
+      <dt>Do one thing</dt>
+      <dd>The rule that a function should do a single, well-defined job — small enough that you can't sensibly
+      extract another function with a different name out of it.</dd>
+    </div>
+    <div class="term" id="level-of-abstraction">
+      <dt>Level of abstraction</dt>
+      <dd>How high-level or low-level a statement is. A clean function keeps <strong>all its statements at one
+      level</strong> — don't mix "checkout the cart" with fiddling individual array indexes.</dd>
+    </div>
+    <div class="term" id="side-effect">
+      <dt>Side effect</dt>
+      <dd>Anything a function does <em>besides</em> returning a value — changing a variable, writing a file,
+      hitting the network. Hidden side effects are a top source of bugs.</dd>
+    </div>
+    <div class="term" id="pure-function">
+      <dt>Pure function</dt>
+      <dd>A function with no side effects whose output depends only on its inputs. Same inputs, same output,
+      every time — the easiest kind of code to trust and test.</dd>
+    </div>
+    <div class="term" id="command-query-separation">
+      <dt>Command–query separation</dt>
+      <dd>A function should either <strong>do</strong> something (a command that changes state) or
+      <strong>answer</strong> something (a query that returns a value) — not both.</dd>
+    </div>
+    <div class="term" id="flag-argument">
+      <dt>Flag argument</dt>
+      <dd>A boolean passed to a function to switch its behaviour (<code>render(true)</code>). A sign the function
+      does more than one thing — split it into two named functions instead.</dd>
+    </div>
+    <div class="term" id="dry">
+      <dt>DRY <span class="also">/ Don't Repeat Yourself</span></dt>
+      <dd>Every piece of knowledge should have <strong>one</strong> home in the code. Duplication means a change
+      has to be made in several places — and one will be missed.</dd>
+    </div>
+  </dl>
+
+  <p class="grp">Data, objects &amp; errors</p>
+  <dl class="terms">
+    <div class="term" id="object">
+      <dt>Object</dt>
+      <dd>A bundle of <strong>data hidden behind behaviour</strong> — you ask it to do things through its
+      methods rather than reaching inside it. Contrast with a data structure.</dd>
+    </div>
+    <div class="term" id="data-structure">
+      <dt>Data structure</dt>
+      <dd>A bundle of <strong>exposed data with little or no behaviour</strong> — a plain record you read fields
+      from. Objects and data structures are opposites; mixing them creates messes.</dd>
+    </div>
+    <div class="term" id="law-of-demeter">
+      <dt>Law of Demeter</dt>
+      <dd>"Don't talk to strangers." A method should only call methods on close neighbours, not reach through a
+      chain like <code>a.getB().getC().doThing()</code>.</dd>
+    </div>
+    <div class="term" id="exception">
+      <dt>Exception</dt>
+      <dd>An object <strong>thrown</strong> to signal that something went wrong, unwinding the code until it's
+      <strong>caught</strong>. Cleaner than returning special error codes that callers forget to check.</dd>
+    </div>
+    <div class="term" id="fail-fast">
+      <dt>Fail fast</dt>
+      <dd>Detect a bad state at the earliest possible moment and stop loudly — rather than limping on with
+      corrupt data and failing mysteriously later.</dd>
+    </div>
+  </dl>
+
+  <p class="grp">Types, tests &amp; design</p>
+  <dl class="terms">
+    <div class="term" id="type">
+      <dt>Type</dt>
+      <dd>The shape of a value — <code>string</code>, <code>number</code>, or a custom shape you name. In
+      <strong>TypeScript</strong>, types are documentation the machine checks for you.</dd>
+    </div>
+    <div class="term" id="unit-test">
+      <dt>Unit test</dt>
+      <dd>A small automated test that checks one piece of behaviour in isolation. The safety net that lets you
+      refactor without fear.</dd>
+    </div>
+    <div class="term" id="tdd">
+      <dt>TDD <span class="also">/ Test-Driven Development</span></dt>
+      <dd>Writing a failing test <em>first</em>, then the code to pass it, then refactoring — the
+      <strong>red → green → refactor</strong> loop.</dd>
+    </div>
+    <div class="term" id="first">
+      <dt>F.I.R.S.T.</dt>
+      <dd>Five properties of good tests: <strong>F</strong>ast, <strong>I</strong>ndependent,
+      <strong>R</strong>epeatable, <strong>S</strong>elf-validating, <strong>T</strong>imely.</dd>
+    </div>
+    <div class="term" id="single-responsibility">
+      <dt>Single Responsibility Principle <span class="also">/ SRP</span></dt>
+      <dd>A class or module should have <strong>one reason to change</strong> — one job, one stakeholder. The most
+      important rule for keeping classes small and cohesive.</dd>
+    </div>
+    <div class="term" id="cohesion">
+      <dt>Cohesion</dt>
+      <dd>How focused a class is — how much its methods and data belong together. High cohesion is good; a class
+      whose parts don't relate is begging to be split.</dd>
+    </div>
+    <div class="term" id="coupling">
+      <dt>Coupling</dt>
+      <dd>How much one piece of code depends on the internals of another. <strong>Loose coupling</strong> lets you
+      change one part without breaking the others.</dd>
+    </div>
+    <div class="term" id="code-smell">
+      <dt>Code smell</dt>
+      <dd>A surface symptom that hints at a deeper problem — duplication, a long function, a confusing name. Not a
+      bug, but a reliable sign that a refactor is due.</dd>
+    </div>
+  </dl>
+
+  <div class="ask-teacher">
+    💬 <b>A word here you can't yet put in your own sentence?</b> Ask me. Being able to <em>use</em> a term — not
+    just recognise it — is the whole point of this page.
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../index.html"><div class="dir">← Course home</div><div class="ttl">All lessons</div></a>
+    <a class="next" href="checklist.html"><div class="dir">Reference</div><div class="ttl">The Clean Code Card →</div></a>
+  </nav>
+  <p class="pagefoot">Glossary · clean-code course · <a href="../index.html">home</a></p>
+</main>
+</body>
+</html>

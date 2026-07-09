@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L5 · Arguments &amp; Side Effects</title>
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="../assets/widgets.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="dot">&lt;/&gt;</span> clean-code</a>
+    <nav>
+      <a href="../index.html">Lessons</a>
+      <a href="../reference/checklist.html">The Card</a>
+      <a href="../reference/glossary.html">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Phase 2 · Functions · L5</p>
+  <h1 class="lesson-title">Arguments &amp; Side Effects</h1>
+  <p class="lesson-sub">The inputs and outputs of a function are its promise to the rest of the program —
+  keep them honest, and keep them few.</p>
+  <div class="lesson-meta">
+    <span>⏱ ~12 minutes</span><span class="sep">•</span>
+    <span>🧠 Builds on L4</span><span class="sep">•</span>
+    <span class="tag indigo">Functions</span>
+  </div>
+
+  <div class="callout mission">
+    <div class="callout-label">◎ Why this lesson</div>
+    <p>A function's arguments and its effects are its <strong>contract</strong> with the rest of your
+    program.<span class="cite"><a href="#r1">1</a></span> The more arguments it demands, the harder it is to
+    call correctly and to test; the more it changes behind your back, the harder it is to trust. Keep the inputs
+    few and the outputs predictable and a function becomes a tool you can reach for <em>without re-reading it</em>.
+    This is the natural partner to L4: a function that does one thing rarely needs many arguments or hidden effects.</p>
+  </div>
+
+  <p>L4 asked a function to <strong>do one thing</strong>. This lesson is the other half of a clean function:
+  its <em>inputs</em> and its <em>effects</em>. Four rules do most of the work. In each pair below the two
+  snippets behave identically — only the <em>shape of the interface</em> changes. Read the left, then the right,
+  and feel which one you'd rather call.</p>
+
+  <!-- ===== RULE 1 ===== -->
+  <h2><span class="num">1</span>Fewer arguments</h2>
+  <p>Zero to two arguments is ideal. Three needs a reason. Four or more is a signal to bundle related values
+  into a single <strong>options object</strong> — which also <em>names</em> each value at the call site, so the
+  reader never has to decode a bare row of arguments.<span class="cite"><a href="#r2">2</a></span></p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Four positional args</div>
+      <pre><code><span class="k">function</span> <span class="f">createMenu</span>(title, body, buttonText, cancellable) {
+  <span class="c">// build the menu...</span>
+}
+
+<span class="f">createMenu</span>(<span class="s">"Foo"</span>, <span class="s">"Bar"</span>, <span class="s">"Baz"</span>, <span class="k">true</span>);</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">One named object</div>
+      <pre><code><span class="k">function</span> <span class="f">createMenu</span>({ title, body, buttonText, cancellable }) {
+  <span class="c">// build the menu...</span>
+}
+
+<span class="f">createMenu</span>({
+  title: <span class="s">"Foo"</span>, body: <span class="s">"Bar"</span>,
+  buttonText: <span class="s">"Baz"</span>, cancellable: <span class="k">true</span>,
+});</code></pre>
+    </figure>
+  </div>
+  <p>At the messy call site, what does that trailing <code>true</code> mean? You'd have to open the function to
+  find out. With an object, the answer travels with the call: <code>cancellable: true</code>.</p>
+
+  <!-- ===== RULE 2 ===== -->
+  <h2><span class="num">2</span>No flag arguments</h2>
+  <p>A boolean parameter that switches behaviour is a confession: the function does <em>two</em> things — one
+  for <code>true</code>, one for <code>false</code>. Split it into two functions with honest names.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Boolean flag branches</div>
+      <pre><code><span class="k">function</span> <span class="f">createFile</span>(name, temp) {
+  <span class="k">if</span> (temp) {
+    fs.<span class="f">create</span>(<span class="s">`./temp/${name}`</span>);
+  } <span class="k">else</span> {
+    fs.<span class="f">create</span>(name);
+  }
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Two honest functions</div>
+      <pre><code><span class="k">function</span> <span class="f">createFile</span>(name) {
+  fs.<span class="f">create</span>(name);
+}
+
+<span class="k">function</span> <span class="f">createTempFile</span>(name) {
+  <span class="f">createFile</span>(<span class="s">`./temp/${name}`</span>);
+}</code></pre>
+    </figure>
+  </div>
+  <p>Now the name at the call site tells the whole story. <code>createTempFile(name)</code> can't be misread;
+  there's no flag to remember and no hidden second path.</p>
+
+  <!-- ===== RULE 3 ===== -->
+  <h2><span class="num">3</span>No hidden side effects</h2>
+  <p>A function should do <em>only</em> what its name says. A <code>checkPassword(user)</code> that quietly
+  starts a session, or a "reader" that rewrites a shared value, ambushes anyone who calls it. Below,
+  <code>splitIntoFirstAndLastName</code> claims to split a name but instead <strong>destroys</strong> the shared
+  <code>name</code> — turning a string into an array that later code no longer recognises.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Hidden side effect</div>
+      <pre><code><span class="k">let</span> name = <span class="s">"Ryan McDermott"</span>;
+
+<span class="k">function</span> <span class="f">splitIntoFirstAndLastName</span>() {
+  name = name.<span class="f">split</span>(<span class="s">" "</span>);  <span class="c">// mutates shared name!</span>
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Pure function</div>
+      <pre><code><span class="k">const</span> name = <span class="s">"Ryan McDermott"</span>;
+
+<span class="k">function</span> <span class="f">splitIntoFirstAndLastName</span>(name) {
+  <span class="k">return</span> name.<span class="f">split</span>(<span class="s">" "</span>);  <span class="c">// input in, new value out</span>
+}</code></pre>
+    </figure>
+  </div>
+  <div class="callout note">
+    <div class="callout-label">◎ Two terms worth knowing</div>
+    <p>A <strong>side effect</strong> is anything a function does <em>besides</em> returning its value — writing
+    a file, changing a global, mutating an argument. A <strong>pure function</strong> has none: given the same
+    input it always returns the same output and touches nothing else. Pure functions are the easiest code there
+    is to read, reuse, and test — nothing about the world has to be true for them to work.<span class="cite"><a href="#r2">2</a></span></p>
+  </div>
+
+  <!-- ===== RULE 4 ===== -->
+  <h2><span class="num">4</span>Command or query, never both</h2>
+  <p>A function should either <strong>do</strong> something (a <em>command</em> that changes state) or
+  <strong>answer</strong> something (a <em>query</em> that returns a value) — not both. Mix them, and every call
+  site reads like a riddle.</p>
+  <div class="compare">
+    <figure class="before">
+      <div class="difflabel">Command and query mixed</div>
+      <pre><code><span class="k">function</span> <span class="f">set</span>(name, value) {
+  <span class="c">// sets it; returns true if it existed</span>
+}
+
+<span class="k">if</span> (<span class="f">set</span>(<span class="s">"username"</span>, <span class="s">"bob"</span>)) {
+  <span class="c">// did we set it, or was it there?</span>
+}</code></pre>
+    </figure>
+    <figure class="after">
+      <div class="difflabel">Query, then command</div>
+      <pre><code><span class="k">function</span> <span class="f">attributeExists</span>(name) {
+  <span class="c">// query: returns true / false</span>
+}
+<span class="k">function</span> <span class="f">setAttribute</span>(name, value) {
+  <span class="c">// command: sets it, returns nothing</span>
+}
+
+<span class="k">if</span> (<span class="f">attributeExists</span>(<span class="s">"username"</span>)) {
+  <span class="f">setAttribute</span>(<span class="s">"username"</span>, <span class="s">"bob"</span>);
+}</code></pre>
+    </figure>
+  </div>
+  <p>Read the clean version aloud: "if the username attribute exists, set the username attribute to bob." Each
+  call has exactly one job, and the <code>if</code> now means precisely what it says.</p>
+
+  <!-- ===== INTERACTIVE: SMELL-FINDER ===== -->
+  <h2><span class="num">5</span>Spot the smell</h2>
+  <p>The real skill is catching these in the wild. Click each function to see what's off about it and the
+  cleaner shape.</p>
+  <div class="faultfinder">
+    <div class="ff-q">What's off about this function?</div>
+    <ul class="ff-list">
+      <li class="ff-item"
+          data-cause="Five positional arguments — the call site becomes an unlabelled row of values and nobody remembers the order."
+          data-fix="Pass one options object: <code>renderButton({ text, size, color, isPrimary, isDisabled })</code> — each value is named where it's passed."><code>renderButton(text, size, color, isPrimary, isDisabled)</code><span class="ff-tag">Too many</span></li>
+      <li class="ff-item"
+          data-cause="The boolean <code>sendEmail</code> flag means <code>save</code> secretly runs two different paths, one with email and one without."
+          data-fix="Split it: <code>save(data)</code> and <code>saveAndEmail(data)</code> — the name now says which path you get."><code>save(data, sendEmail)</code><span class="ff-tag">Flag arg</span></li>
+      <li class="ff-item"
+          data-cause="A name that says <code>get</code> should only read. Writing to a log or a global is a hidden side effect the caller can't see."
+          data-fix="Make it pure — return the user and nothing else — or move the logging out to the caller."><code>getUser()</code> that also writes to a log<span class="ff-tag">Side effect</span></li>
+      <li class="ff-item"
+          data-cause="<code>setConfig</code> changes state <em>and</em> returns a status, so <code>if (...)</code> blends a command with a query."
+          data-fix="Separate them: check with <code>configExists(k)</code>, then call <code>setConfig(k, v)</code> on its own line."><code>if (setConfig(k, v)) { ... }</code><span class="ff-tag">Command/query</span></li>
+    </ul>
+    <div class="ff-panel"><div class="ff-cause"></div><div class="ff-fix"></div></div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <h2><span class="num">6</span>Check yourself</h2>
+  <p>Answer from memory — pulling these out of your own head is what makes them stick.</p>
+
+  <div class="quiz" data-explain-right="That's the one." data-explain-wrong="Re-read the four rules above.">
+    <div class="q-kicker">Question 1 of 3</div>
+    <div class="q-text">A function takes five positional arguments. The clean fix?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="One object names each value at the call site, so five args become one. That's Rule 1.">Pass a single named options object instead.</button>
+      <button class="opt" data-feedback="Shorter names don't fix the unlabelled, order-dependent row of values at the call site.">Rename each parameter to something shorter.</button>
+      <button class="opt" data-feedback="That just multiplies functions without naming the values you actually pass in.">Split it into five one-argument functions.</button>
+      <button class="opt" data-feedback="A comment can drift out of date; an options object labels each value in the code itself.">Add a comment listing the argument order.</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Exactly." data-explain-wrong="See Rule 2.">
+    <div class="q-kicker">Question 2 of 3</div>
+    <div class="q-text">What does a boolean flag argument usually reveal?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="One path runs for true, another for false — that's two jobs in one function. Rule 2.">The function is doing two different things.</button>
+      <button class="opt" data-feedback="A better name won't remove the second, hidden behaviour the flag switches on.">The function needs a shorter, clearer name.</button>
+      <button class="opt" data-feedback="Argument order isn't the issue; the boolean switch is what splits the behaviour.">The argument order should be reversed here.</button>
+      <button class="opt" data-feedback="The parameter's type isn't the problem — the branching behaviour behind it is.">The value should be a number, not a bool.</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <div class="quiz" data-explain-right="Right." data-explain-wrong="See Rule 4.">
+    <div class="q-kicker">Question 3 of 3</div>
+    <div class="q-text"><code>if (save(record))</code>, where <code>save</code> both stores and returns success. The smell?</div>
+    <div class="q-options">
+      <button class="opt" data-correct data-feedback="save() both changes state and answers a question, so split it in two. That's Rule 4.">It blends a command and query together.</button>
+      <button class="opt" data-feedback="There's only a single argument in this call — argument count isn't the issue.">It uses one too many function arguments.</button>
+      <button class="opt" data-feedback="No number is hidden here; the doubled responsibility is what makes it smell.">It hides a magic number inside the call.</button>
+      <button class="opt" data-feedback="No context is being repeated; save() simply tries to play two roles at once.">It repeats the record context in a name.</button>
+    </div>
+    <div class="q-feedback"></div>
+  </div>
+
+  <!-- ===== TASK ===== -->
+  <div class="task">
+    <div class="task-label">✎ Your task · do this with your tutor</div>
+    <h3>Fix the interface</h3>
+    <p>This function has four positional arguments <em>and</em> a boolean flag — it breaks two of today's rules
+    at once. Refactor it: bundle the content into an options object, and split the <code>html</code> flag into
+    two functions (a plain <code>sendMessage</code> and a <code>sendHtmlMessage</code>).</p>
+    <pre><code><span class="k">function</span> <span class="f">sendMessage</span>(to, subject, body, html) {
+  <span class="k">if</span> (html) {
+    mailer.<span class="f">sendHtml</span>(to, subject, body);
+  } <span class="k">else</span> {
+    mailer.<span class="f">sendText</span>(to, subject, body);
+  }
+}
+
+<span class="f">sendMessage</span>(<span class="s">"a@b.com"</span>, <span class="s">"Hi"</span>, <span class="s">"&lt;p&gt;Hello&lt;/p&gt;"</span>, <span class="k">true</span>);</code></pre>
+    <p class="go">→ Paste your rewrite back to me and I'll check it line by line. There's no single right answer —
+    where you draw the line between "bundle it" and "split it" is a judgement call, and that's what we'll practise.</p>
+  </div>
+
+  <div class="recap">
+    <h3>What you can now say</h3>
+    <ol>
+      <li><strong>Fewer arguments</strong> — 0–2 is ideal; bundle 4+ into a single named options object.</li>
+      <li><strong>No flag arguments</strong> — a boolean that switches behaviour means two functions, not one.</li>
+      <li><strong>No hidden side effects</strong> — do only what the name says; prefer pure functions.</li>
+      <li><strong>Command or query</strong> — either change state or return a value, never both in one call.</li>
+    </ol>
+  </div>
+
+  <div class="sourcebox">
+    <div class="icon">📖</div>
+    <div>
+      <div class="label">Primary source · read this next</div>
+      <div class="title"><a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">Clean Code — Chapter 3, "Functions"</a></div>
+      <div class="desc">Martin's chapter on function arguments, flags, side effects, and command-query separation —
+      every rule above lives here. Free JS companion with more snippets:
+      <a href="https://github.com/ryanmcdermott/clean-code-javascript#functions" target="_blank" rel="noopener">clean-code-javascript → Functions</a>.</div>
+    </div>
+  </div>
+
+  <div class="ask-teacher">
+    💬 <b>I'm your tutor — ask me anything.</b> Unsure whether four arguments really need an object, or whether a
+    tiny side effect is worth splitting out? Paste the function in chat and we'll weigh it together. The judgement
+    calls are exactly where the learning is. Confused beats stuck.
+  </div>
+
+  <div class="crosslinks">
+    <b>Linked:</b> Glossary →
+    <a href="../reference/glossary.html#flag-argument">flag argument</a>,
+    <a href="../reference/glossary.html#side-effect">side effect</a>,
+    <a href="../reference/glossary.html#pure-function">pure function</a>,
+    <a href="../reference/glossary.html#command-query-separation">command–query separation</a>.
+    Keep it close with → <a href="../reference/checklist.html">The Clean Code Card</a>.
+  </div>
+
+  <h2 id="refs"><span class="num">§</span>References</h2>
+  <ol style="font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.5">
+    <li id="r1">Martin, R.C. (2008). <i>Clean Code: A Handbook of Agile Software Craftsmanship</i>, Ch. 3 —
+    "Functions". Arguments, flag arguments, side effects, and command-query separation.
+    <a href="https://www.oreilly.com/library/view/clean-code-a/9780136083238/" target="_blank" rel="noopener">O'Reilly</a>.</li>
+    <li id="r2">McDermott, R. <i>clean-code-javascript</i> — "Functions". The JavaScript adaptation this lesson's
+    snippets follow.
+    <a href="https://github.com/ryanmcdermott/clean-code-javascript#functions" target="_blank" rel="noopener">github.com/ryanmcdermott/clean-code-javascript</a>.</li>
+  </ol>
+
+  <nav class="lesson-nav">
+    <a href="0004-functions-do-one-thing.html">
+      <div class="dir">← Prev · L4</div>
+      <div class="ttl">Functions I · Do One Thing</div>
+    </a>
+    <a class="next" href="0006-comments.html">
+      <div class="dir">Next · L6</div>
+      <div class="ttl">Comments →</div>
+    </a>
+  </nav>
+
+  <p class="pagefoot">Lesson L5 of the clean-code course ·
+    <a href="../index.html">all lessons</a> ·
+    <a href="../reference/checklist.html">the card</a> ·
+    <a href="../reference/glossary.html">glossary</a></p>
+</main>
+</body>
+</html>
